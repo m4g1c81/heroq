@@ -1,0 +1,2 @@
+{"name":"HeroQuest - Compagno di avventura","short_name":"HeroQuest","lang":"it","id":"./","start_url":"./","scope":"./","display":"standalone","orientation":"any","background_color":"#140d0a","theme_color":"#140d0a",
+"icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"},{"src":"icon-maskable.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}
