@@ -1053,7 +1053,7 @@ s.addEventListener('click',end);s.addEventListener('keydown',end);setTimeout(end
   <div class="wares" id="wares"></div>
 </main>
 <button type="button" id="gear" aria-label="Impostazioni"></button>
-<dialog id="settings" aria-labelledby="stitle">
+<dialog id="settings" aria-labelledby="stitle"><p class="note" id="hqver"></p>
   <h2 id="stitle">Impostazioni</h2>
   <section>
     <h3>Personaggi</h3>
@@ -1175,7 +1175,9 @@ s.addEventListener('click',end);s.addEventListener('keydown',end);setTimeout(end
 
 <div id="toasts" role="status"></div>
 <script>
-addEventListener('error',e=>{if(!e.message)return;let b=document.getElementById('oops');
+window.hqVer='31/12 14:30'; window.hqMuted=0;
+// "Script error." senza riga: Safari non dice nulla su cosa sia (di solito non è codice dell'app): si conta e basta
+addEventListener('error',e=>{if(!e.message)return;if(!e.lineno&&/^Script error/i.test(e.message)){window.hqMuted++;return}let b=document.getElementById('oops');
   if(!b){b=document.createElement('p');b.id='oops';b.onclick=()=>b.remove();document.body.append(b)}
   b.textContent='Errore: '+e.message+' (riga '+e.lineno+'). Fai uno screenshot di questo messaggio.'});
 </script>
@@ -13988,7 +13990,7 @@ function renderSaved(){
     load.setAttribute('aria-label','Carica '+h.name);del.setAttribute('aria-label','Elimina '+h.name);
     li.append(el('span',label),load,del);return li}));
 }
-$('#gear').onclick=()=>{say('');renderThemes();renderSaved();$('#settings').showModal()};
+$('#gear').onclick=()=>{$('#hqver').textContent='Versione '+window.hqVer;say('');renderThemes();renderSaved();$('#settings').showModal()};
 $('#closeset').onclick=()=>{$('#settings').close();if(hero&&!$('#sheet').hidden)render()};
 $('#savehero').onclick=()=>{const ok=store();renderSaved();say(ok?`${hero.name} è salvato.`:'Il browser non permette di salvare: usa "Esporta in un file".')};
 $('#newhero').onclick=()=>{
@@ -15033,10 +15035,18 @@ function prime(){
 const mtest=el('button','🔔 Prova audio',{type:'button',className:'sq',id:'mtest'}), mstate=el('p','',{id:'mtestmsg',className:'note'});
 mstate.setAttribute('role','status');
 mtest.onclick=()=>{
-  prime(); const c=audio(); if(!c){mstate.textContent='Questo browser non riproduce i suoni.';return}
-  [523,659,784].forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+.05+i*.18;o.frequency.value=f;g.gain.setValueAtTime(.4,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g).connect(c.destination);o.start(t);o.stop(t+.32)});
-  mstate.textContent='…';
-  setTimeout(()=>{mstate.textContent=c.state==='running'?'Dovresti sentire tre note. Se non le senti, controlla il volume del dispositivo, la modalità silenziosa e le cuffie o il Bluetooth collegati.':`Il browser tiene l'audio bloccato (${c.state}). Chiudi del tutto l'app, riaprila e riprova.`},600);
+  const out=[], step=(name,fn)=>{try{fn();out.push(name+': ok')}catch(e){out.push(`${name}: ERRORE ${e.name} – ${e.message}`)}};
+  let c=null;
+  step('avvio',()=>{prime();c=audio();if(!c)throw new Error('questo browser non riproduce i suoni')});
+  if(c){
+    step('tre note',()=>[523,659,784].forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+.05+i*.18;o.frequency.value=f;g.gain.setValueAtTime(.4,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g).connect(c.destination);o.start(t);o.stop(t+.32)}));
+    step('porta',()=>setTimeout(()=>{try{start(sndOf('porta'))}catch(e){mstate.textContent+=` · porta: ERRORE ${e.message}`}},900));
+  }
+  mstate.textContent='Provo…';
+  setTimeout(()=>{
+    const ios=(navigator.userAgent.match(/OS (\d+[_\d]*) like/)||[])[1];
+    mstate.textContent=`Dovresti sentire tre note e poi una porta. ${out.join(' · ')} · stato: ${c?c.state:'assente'} · volume generale: ${level('tutto')} · canale: ${navigator.audioSession?.type||'non disponibile'}${ios?' · iOS '+ios.replace(/_/g,'.'):''} · errori nascosti: ${window.hqMuted} · versione ${window.hqVer}`;
+  },700);
 };
 $('#views').after(mtest,mstate);
 const linked=clean((location.hash.match(/^#p=(\w+)/)||[])[1]||'');
