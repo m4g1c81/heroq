@@ -15012,6 +15012,33 @@ function drawVolBtn(){
   const loading=Object.keys(parts).length;
   volInfo.textContent=rctx&&rctx.state!=='running'?'Audio bloccato dal telefono: tocca «Prova audio».':loading?'Sto ricevendo un brano dal Master…':want.length?`Il Master sta suonando: ${want.map(w=>w.id.startsWith('brano-')?'un suo brano':nameOf(w.id)).join(', ')}.`:'Ora il Master non sta suonando nulla.';
 }
+/* ===== iPhone e iPad: con il tasto silenzioso inserito Safari ammutolisce i suoni delle pagine web ===== */
+const isApple=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let quiet=null;
+function prime(){
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
+  // sui sistemi più vecchi serve un audio muto in sottofondo per passare al canale "musica"
+  if(isApple&&!navigator.audioSession&&(!quiet||quiet.paused)){
+    if(!quiet){
+      const n=4000,b=new Uint8Array(44+n).fill(128),v=new DataView(b.buffer),w=(o,t)=>[...t].forEach((c,i)=>b[o+i]=c.charCodeAt(0));
+      w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);
+      quiet=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'}))); quiet.loop=true;
+    }
+    quiet.play().catch(()=>{});
+  }
+  if(mctx&&mctx.state!=='running')mctx.resume();
+}
+['touchend','click','keydown'].forEach(e=>document.addEventListener(e,prime,true));
+// Master: prova audio con lo stato scritto a video, per capire dove si ferma
+const mtest=el('button','🔔 Prova audio',{type:'button',className:'sq',id:'mtest'}), mstate=el('p','',{id:'mtestmsg',className:'note'});
+mstate.setAttribute('role','status');
+mtest.onclick=()=>{
+  prime(); const c=audio(); if(!c){mstate.textContent='Questo browser non riproduce i suoni.';return}
+  [523,659,784].forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+.05+i*.18;o.frequency.value=f;g.gain.setValueAtTime(.4,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g).connect(c.destination);o.start(t);o.stop(t+.32)});
+  mstate.textContent='…';
+  setTimeout(()=>{mstate.textContent=c.state==='running'?'Dovresti sentire tre note. Se non le senti, controlla il volume del dispositivo, la modalità silenziosa e le cuffie o il Bluetooth collegati.':`Il browser tiene l'audio bloccato (${c.state}). Chiudi del tutto l'app, riaprila e riprova.`},600);
+};
+$('#views').after(mtest,mstate);
 const linked=clean((location.hash.match(/^#p=(\w+)/)||[])[1]||'');
 if(linked.length===5){me.code=linked;jset('hq-tavolo',linked);go('player')}
 if(game&&(typeof game.party!=='object'||!game.party))game.party={};
