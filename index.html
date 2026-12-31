@@ -220,6 +220,16 @@ dialog::backdrop{background:rgba(0,0,0,.85)}
 .names6 button[aria-pressed=true]{border-color:var(--gold);background:var(--red)}
 .paper .names label{flex-direction:column;align-items:stretch;gap:0}
 .paper #fplayer,.paper #fname{font-family:'MedievalSharp',var(--serif);font-size:1.55rem;text-align:center;color:#2a1206}
+#pvol{position:absolute;top:calc(10px + env(safe-area-inset-top));right:calc(max(16px,50% - 284px) + 54px);z-index:5;width:46px;height:46px;padding:0;border-radius:50%;border:2px solid #8b8f94;background:#1d2024;font-size:1.25rem;line-height:1}
+#pvol[hidden]{display:none}
+#pvoldlg{width:min(92vw,320px);border-radius:12px;border:2px solid #8b8f94;background:#22161a;color:#f3e6c8;text-align:center}
+#pvoldlg::backdrop{background:#000a}#pvoldlg input{width:100%;height:44px;accent-color:#c9302c}#pvoldlg button{margin:6px 4px}
+#mturn{position:absolute;left:8px;bottom:8px;display:flex;gap:6px;z-index:4}
+#mturn button{min-height:44px;padding:8px 14px;border-radius:22px;border:2px solid #d9a93a;background:#1b120def;color:#fff1d6;font:700 .95rem var(--serif);cursor:pointer}
+#mturn button[hidden],#hend[hidden],#tend[hidden]{display:none}
+#hend{width:100%;margin:8px 0 0}#tend{margin:6px auto;display:block}
+#myturn{width:min(90vw,340px);border-radius:16px;border:3px solid #d9a93a;background:radial-gradient(120% 140% at 50% 0%,#6e1a14,#1c0b09);color:#ffe9b0;text-align:center;padding:22px;box-shadow:0 0 50px #d9a93a66}
+#myturn::backdrop{background:#000b}#myturn .big{font-size:3.4rem;margin:0}#myturn h3{font:700 2rem var(--serif);margin:4px 0 18px}#myturn .main{width:100%;font-size:1.4rem}
 #gear{position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:5;width:46px;height:46px;border-radius:50%;border:2px solid #8b8f94;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22%23e8e2d4%22%20fill-rule%3D%22evenodd%22%20d%3D%22M10%201h4l.6%203%201.7.7%202.6-1.700%202.800%202.800L20%208.400l.7%201.600%202.300.500v3.500l-2.300.600-.7%201.700%201.700%202.600-2.800%202.800-2.600-1.700-1.700.700-.6%202.800h-4l-.6-2.800-1.700-.7-2.600%201.700-2.800-2.800L4%2016.300l-.7-1.700L1%2014v-3.500l2.300-.5.7-1.6-1.700-2.600%202.800-2.800%202.600%201.700L9.4%204zM12%208a4%204%200%201%200%200%208%204%204%200%200%200%200-8z%22/%3E%3C/svg%3E") center/28px no-repeat,radial-gradient(#4a4f55,#17191c);box-shadow:0 3px 8px #000a;cursor:pointer}
 #home h1.logo{padding:0;margin:50px 0 0;line-height:0}
 .logo img{display:block;margin:0 auto;width:min(100%,720px);height:auto;max-height:24vh;object-fit:contain;filter:drop-shadow(0 8px 10px #000a)}
@@ -841,6 +851,11 @@ dialog[open]{animation:pop .28s cubic-bezier(.2,.9,.3,1.2)}
 dialog#qrbig,dialog#scan{width:min(92vw,460px);max-height:94vh;text-align:center;background:#160d0a;color:#f4e7c8;border:3px solid #d0a52c;border-radius:14px;padding:14px}
 #qrbig .qrimg{width:min(100%,62vh);margin:0 auto 10px;background:#fff;border-radius:8px;line-height:0}
 #scan video{width:100%;max-height:52vh;background:#000;border-radius:8px}#scan button{margin:6px auto;display:block}
+#lobby{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}#lobby>*{margin:0}#join2{width:min(100%,360px)}#join2 input{flex:1;min-width:0;text-align:center}#scan2{width:min(100%,360px)}
+#lobby [hidden],#chooser[hidden]{display:none}#chooser{display:contents}
+#pick button:disabled{filter:grayscale(1);opacity:.5;cursor:not-allowed;transform:none}
+#pick button small{display:block;font-weight:700;color:#ffd83b}#pick button small:empty{display:none}
+#hresume{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}#hresume h3{flex:1 1 100%;text-align:center;margin:8px 0 0}#hresume:empty{display:none}
 #scanbtn{margin-bottom:8px}#scanbtn[hidden],#joinform[hidden]{display:none}
 #hlayer .cstep{pointer-events:none;z-index:4;background:radial-gradient(circle,#2b8cff 0 24%,#fff 26% 32%,transparent 34%)}
 #hlayer .cstep.end{background:#2b8cff66;border:2px solid #2b8cff;border-radius:50%;animation:blink .6s ease-in-out infinite alternate}
@@ -1069,8 +1084,17 @@ s.addEventListener('click',end);s.addEventListener('keydown',end);setTimeout(end
 
 <main class="screen" id="player" hidden>
   <button class="back" data-go="home">← Cambia ruolo</button>
-  <h2>Scegli il tuo eroe</h2>
+  <h2 id="jtitle">Entra nella partita</h2>
+  <section id="lobby" aria-label="Partita del Master">
+    <form id="join2" class="inline"><input id="jcode" maxlength="5" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Codice" aria-label="Codice partita"><button type="submit" class="sq">Entra</button></form>
+    <button type="button" class="main" id="scan2">📷 Scansiona il QR</button>
+    <p class="note" id="lstatus" role="status"></p>
+    <button type="button" class="linkbtn" id="lcancel" hidden>Lascia il tavolo</button>
+    <button type="button" class="linkbtn" id="solo">Gioca senza collegarti</button>
+  </section>
+  <div id="chooser" hidden>
   <div class="pick" id="pick"></div>
+  <div id="hresume"></div>
   <div><label for="pname">Il tuo nome</label><input id="pname" maxlength="20" autocomplete="nickname"></div>
   <div><label for="hname">Nome dell'eroe</label>
     <input id="hname" maxlength="32"></div>
@@ -1083,6 +1107,7 @@ s.addEventListener('click',end);s.addEventListener('keydown',end);setTimeout(end
   </section>
   <button class="main" id="make">Crea la scheda</button>
   <p class="note" id="msg" role="status"></p>
+  </div>
 </main>
 
 <main class="screen" id="sheet" hidden>
@@ -1101,6 +1126,7 @@ s.addEventListener('click',end);s.addEventListener('keydown',end);setTimeout(end
       <ul id="mates"></ul>
       <div id="foes"></div>
       <p id="mshown"></p>
+      <button type="button" class="linkbtn" id="swap">Cambia eroe</button>
       <button type="button" class="linkbtn" id="leave">Lascia il tavolo</button>
     </div>
   </section>
@@ -13692,9 +13718,10 @@ $('#epithet').onchange=()=>{if($('#ideas button'))ideas()};
 $('#make').onclick=()=>{
   const player=$('#pname').value.trim(), name=$('#hname').value.trim();
   if(!sel||!player||!name){$('#msg').textContent='Scegli un eroe e inserisci i due nomi.';return}
+  if(sel in takenBy()){$('#msg').textContent='Quell\'eroe è già preso.';return}
   const c=H[sel];
   hero={cls:sel,player,name,body:c.body,mind:c.mind,gold:'0',...newKit(sel),other:'',quests:[],els:[],used:[],notes:'',join:''};
-  $('#msg').textContent=''; save(); go('player');
+  $('#msg').textContent=''; save(); go('player'); tick();
 };
 function render(){
   const c=H[hero.cls];
@@ -14321,6 +14348,7 @@ function stop(id){
 function start(s){
   const c=audio(); if(!c)return;
   if(live[s.id]){stop(s.id);if(s.loop)return}
+  if(!s.loop)window.hqShot?.(s.id);
   const f=files[s.id];
   if(f){ // registrazione caricata dal Master
     if(!f.el){f.el=new Audio(f.url);f.g=c.createGain();c.createMediaElementSource(f.el).connect(f.g).connect(channel(s.id))}
@@ -14342,7 +14370,7 @@ function start(s){
   live[s.id]={end:()=>{clearTimeout(timer);out.gain.setTargetAtTime(0,c.currentTime,.25);setTimeout(()=>{nodes.forEach(x=>{try{x.stop()}catch{}});out.disconnect()},1200)}};
   note(s.id);
 }
-$('#stopall').onclick=()=>{Object.keys(live).forEach(stop);shots.forEach(o=>o.disconnect());shots.clear()};
+$('#stopall').onclick=()=>{Object.keys(live).forEach(stop);shots.forEach(o=>o.disconnect());shots.clear();window.hqShush?.()};
 function slider(id,label){
   const r=el('input','',{type:'range',min:0,max:100,value:level(id)}); r.setAttribute('aria-label','Volume '+label);
   r.oninput=()=>{vol[id]=Number(r.value);try{localStorage.setItem('hq-volumi',JSON.stringify(vol))}catch{}
@@ -14353,7 +14381,7 @@ $('#masterslot').append(slider('tutto','generale'));
 // ---- file del Master: restano salvati sul telefono ----
 const db=new Promise(res=>{try{const q=indexedDB.open('hq-suoni',1);q.onupgradeneeded=()=>q.result.createObjectStore('f');q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)}catch{res(null)}});
 const dbRun=async(mode,fn)=>{const d=await db;if(!d)return false;return new Promise(res=>{try{const tx=d.transaction('f',mode);fn(tx.objectStore('f'));tx.oncomplete=()=>res(true);tx.onerror=tx.onabort=()=>res(false)}catch{res(false)}})};
-const setFile=(id,blob)=>{stop(id);if(files[id])URL.revokeObjectURL(files[id].url);if(blob)files[id]={url:URL.createObjectURL(blob)};else delete files[id]};
+const setFile=(id,blob)=>{stop(id);if(files[id])URL.revokeObjectURL(files[id].url);if(blob)files[id]={url:URL.createObjectURL(blob),blob};else delete files[id]};
 let editing=false, picking=null, own=[];
 $('#edit').onclick=()=>{editing=!editing;$('#edit').textContent=editing?'Fine':'Usa i tuoi file';drawBoard()};
 const pick=(id,many)=>{picking=id;$('#sndfile').multiple=many;$('#sndfile').click()};
@@ -14598,22 +14626,27 @@ function fromPlayer(c,m){
   if(!game||!m||typeof m!=='object')return;
   if(m.t==='hello'){
     const pid=txt(m.pid,40); if(!/^p\w+$/.test(pid))return;
-    c.pid=pid; const old=host.conns[pid]; host.conns[pid]=c; if(old&&old!==c)old.close(); delete host.sent[pid];
+    c.pid=pid; const old=host.conns[pid]; host.conns[pid]=c; if(old&&old!==c)old.close(); delete host.sent[pid]; delete sndSent[pid]; c.sending=new Set();
   }
   const pid=c.pid; if(!pid||host.conns[pid]!==c)return;
   const was=online(pid); host.seen[pid]=Date.now();
   if(m.t==='hello'||m.t==='hero'){
     const h=m.hero;
-    if(h&&H[h.cls])game.party[pid]={...game.party[pid],cls:h.cls,name:txt(h.name,32)||H[h.cls].n,player:txt(h.player,24),body:int(h.body,30),mind:int(h.mind,30),
+    const holder=h&&H[h.cls]&&Object.entries(game.party).find(([id,p])=>id!==pid&&p.cls===h.cls);
+    if(holder){dropHero(pid);c.send({t:'taken',cls:h.cls,by:holder[1].player||holder[1].name})}
+    else if(!h)dropHero(pid); // sta scegliendo: il suo eroe di prima torna libero
+    else if(H[h.cls])game.party[pid]={...game.party[pid],cls:h.cls,name:txt(h.name,32)||H[h.cls].n,player:txt(h.player,24),body:int(h.body,30),mind:int(h.mind,30),
       att:int(h.att,20),def:int(h.def,20),gold:int(h.gold),gear:Array.isArray(h.gear)?h.gear.slice(0,30).map(x=>txt(x,40)):[]};
     keepGame(); drawHost(); pushTables();
   }else if(m.t==='roll'&&game.party[pid]){game.party[pid].roll=txt(m.text,120);keepGame();drawHost();buzz()}
   else if(m.t==='move'||m.t==='attack'||m.t==='atkroll'||m.t==='defroll'){window.hqFrom?.(pid,m)}
+  else if(m.t==='endturn'){if(game.turn===pid)nextTurn()}
+  else if(m.t==='need')sendFile(c,m.id);
   else if(!was)drawHost();
   if(m.t==='ping')c.send({t:'pong'});
 }
 function table(){
-  return{t:'table',...window.hqExtra?.(),quest:game.quest,turn:game.turn,
+  return{t:'table',...window.hqExtra?.(),quest:game.quest,turn:game.turn,seq:game.seq||0,
     mroll:game.showRolls?game.mroll||'':'',
     monsters:game.showMon?field.filter(f=>f.hp>0).map(f=>({id:f.id,n:f.n})):[],
     party:Object.entries(game.party).map(([pid,h])=>({pid,cls:h.cls,name:h.name,player:h.player,body:h.body,mind:h.mind,on:online(pid)}))};
@@ -14623,6 +14656,12 @@ function pushTables(){
   for(const [pid,c] of Object.entries(host.conns))if(c.open&&host.sent[pid]!==s){c.send(t);host.sent[pid]=s}
 }
 const toPlayer=(pid,m)=>{if(online(pid))host.conns[pid].send(m)};
+// turni: eroi in ordine di arrivo al tavolo (chi è caduto salta), poi Zargon
+const turnOrder=()=>[...Object.keys(game.party).filter(id=>game.party[id].body>0||id===game.turn),'zargon'];
+function setTurn(v){game.turn=v;game.seq=(game.seq||0)+1;keepGame();drawHost();pushTables();window.hqTurnUI?.()}
+function nextTurn(){const o=turnOrder(), n=o[(o.indexOf(game.turn)+1)%o.length];if(n==='zargon')buzz();setTurn(n)}
+const turnName=()=>game.turn==='zargon'?'Zargon':game.party[game.turn]?.name||'';
+function dropHero(id){if(game.turn===id)nextTurn();delete game.party[id]}
 const drafts={}; // monete scritte ma non ancora date
 function drawHost(){
   const typing=document.activeElement?.dataset.gold;
@@ -14632,8 +14671,10 @@ function drawHost(){
   $('#code').textContent=game.code; drawQR(game.code);
   $('#hstatus').textContent=host.err||(host.open?(n?`${n} ${n===1?'giocatore collegato':'giocatori collegati'}`:'Partita aperta: in attesa dei giocatori…'):'Collegamento in corso…');
   $('#showmon').checked=!!game.showMon; $('#showrolls').checked=!!game.showRolls;
-  const turnBtn=(id,label)=>{const b=btn(label,()=>{game.turn=game.turn===id?'':id;keepGame();drawHost();pushTables()},'sq turn');b.setAttribute('aria-pressed',game.turn===id);return b};
-  $('#zturn').replaceChildren(turnBtn('zargon','Tocca a Zargon'));
+  const turnBtn=(id,label)=>{const b=btn(label,()=>setTurn(game.turn===id?'':id),'sq turn');b.setAttribute('aria-pressed',game.turn===id);return b};
+  $('#zturn').replaceChildren(el('p',game.turn?`Turno di ${turnName()}`:'I turni non sono iniziati.',{className:'note'}),
+    btn(game.turn?'Passa il turno ▸':'▶ Inizia i turni',nextTurn,'main'),turnBtn('zargon','Tocca a Zargon'),
+    ...(game.turn?[btn('Ferma i turni',()=>setTurn(''),'linkbtn')]:[]));
   const party=Object.entries(game.party);
   $('#party').replaceChildren(...(party.length?party.map(([pid,h])=>{
     const on=online(pid), card=el('article','',{className:'mate'+(on?'':' off')}), c=H[h.cls];
@@ -14650,7 +14691,7 @@ function drawHost(){
     gold.dataset.gold=pid; gold.value=drafts[pid]||''; gold.oninput=()=>drafts[pid]=gold.value;
     const give=btn('Dai oro',()=>{const g=int(+gold.value,99999);if(g){toPlayer(pid,{t:'give',gold:g});gold.value=drafts[pid]=''}});give.disabled=!on;
     const acts=el('div','',{className:'acts'});
-    acts.append(turnBtn(pid,'Tocca a lui/lei'),gold,give,btn('×',()=>{host.conns[pid]?.send({t:'bye'});delete game.party[pid];delete host.conns[pid];keepGame();drawHost();pushTables()},'sq','Togli '+h.name+' dal tavolo'));
+    acts.append(turnBtn(pid,'Tocca a lui/lei'),gold,give,btn('×',()=>{host.conns[pid]?.send({t:'bye'});dropHero(pid);delete host.conns[pid];keepGame();drawHost();pushTables()},'sq','Togli '+h.name+' dal tavolo'));
     card.append(acts); return card}):[el('p','Nessun eroe al tavolo. I giocatori entrano dalla loro scheda, con il codice.',{className:'note'})]));
   if(typing)$(`[data-gold="${typing}"]`)?.focus();
 }
@@ -14707,7 +14748,7 @@ function readQR(src,w,h){
 function found(text,msg){
   const c=codeFromQR(text);
   if(!c){msg.textContent=text?'Questo QR non è di una partita di HeroQuest.':'Non ho trovato il QR. Inquadralo per intero e riprova.';return false}
-  scan.close(); me.code=c;jset('hq-tavolo',c);me.table=null;me.note='';connect(); buzz(); return true;
+  scan.close(); joinTable(c); buzz(); return true;
 }
 $('#scanbtn').onclick=async()=>{
   const msg=el('p','Inquadra il QR sul dispositivo del Master.',{className:'note'}); msg.setAttribute('role','status');
@@ -14756,15 +14797,61 @@ function toast(t){const b=el('div',t,{className:'toast'});$('#toasts').append(b)
 function fromMaster(m){
   if(!m||typeof m!=='object')return; me.last=Date.now();
   if(m.t==='table'){
-    const mine=m.turn===pid&&me.table?.turn!==pid; me.table=m; if(mine)toast('Tocca a te!'); drawMe(); window.hqTable?.(m);
+    me.table=m; drawMe(); window.hqTable?.(m); window.hqTurnUI?.();
   }else if(m.t==='msg')toast('Il Master: '+txt(m.text,200));
+  else if(m.t==='taken'){if(hero&&hero.cls===m.cls){toast(`${H[m.cls].n} è già di ${txt(m.by,32)}: scegli un altro eroe.`);changeHero()}}
+  else if(m.t==='loops')hearLoops(m.list);
+  else if(m.t==='shot')hearShot(m);
+  else if(m.t==='shush')hush();
+  else if(m.t==='fpart')takePart(m);
   else if(m.t==='bye'){leave('Il Master ha chiuso il collegamento.')}
   else if(hero&&m.t==='adj'&&(m.k==='body'||m.k==='mind')){
     const label=m.k==='body'?'Corpo':'Mente', d=m.d<0?-1:1;
     hero[m.k]=Math.max(0,Math.min(H[hero.cls][m.k],hero[m.k]+d));save();render();toast(`Il Master: ${d<0?'−':'+'}1 punto ${label}`);tick();
   }else if(hero&&m.t==='give'){const g=int(m.gold,99999);hero.gold=String((+hero.gold||0)+g);save();render();toast(`Hai ricevuto ${g} monete d'oro`);tick()}
 }
+// chi tiene ciascun eroe al tavolo (esclusi noi)
+const takenBy=()=>{const m={};if(me.ok&&Array.isArray(me.table?.party))for(const h of me.table.party)if(h.pid!==pid&&H[h.cls])m[h.cls]=txt(h.player,24)||txt(h.name,32);return m};
+let solo=false;
+function drawLobby(){
+  const joined=!!(me.code&&me.ok&&me.table), open=joined||solo, taken=takenBy();
+  $("#jtitle").textContent=open?'Scegli il tuo eroe':'Entra nella partita';
+  $('#chooser').hidden=!open;
+  $('#join2').hidden=$('#scan2').hidden=!!me.code; $('#lcancel').hidden=!me.code; $('#solo').hidden=!!me.code||solo;
+  $('#lstatus').textContent=me.note||(me.code?(joined?`Sei al tavolo ${me.code}. Gli eroi già presi sono in grigio.`:`Cerco il tavolo ${me.code}…`):solo?'':'Chiedi il codice al Master, oppure inquadra il suo QR.');
+  $$('#pick button').forEach(b=>{
+    const who=taken[b.dataset.k]; b.disabled=who!==undefined;
+    let tag=b.querySelector('small'); if(!tag)b.append(tag=el('small')); tag.textContent=who===undefined?'':`Preso da ${who}`;
+    if(who!==undefined&&sel===b.dataset.k){sel=null;b.setAttribute('aria-pressed','false');clearIdeas();$('#msg').textContent='Quell\'eroe è appena stato preso: scegline un altro.'}
+  });
+  if(open&&Object.keys(taken).length>=Object.keys(H).length)$('#msg').textContent='Tutti gli eroi sono già presi.';
+  // gli eroi salvati ancora liberi si possono riprendere con oro ed equipaggiamento
+  const free=open?saved.filter(h=>!(h.cls in taken)):[];
+  const key=free.map(h=>h.id+h.name).join('|');
+  if($("#hresume").dataset.key!==key){
+    $("#hresume").dataset.key=key;
+    $("#hresume").replaceChildren(...(free.length?[el('h3','Oppure riprendi un eroe salvato'),...free.map(h=>el('button',`${h.name} · ${H[h.cls].n}`,{type:'button',className:'sq',onclick:()=>{open_(h);tick()}}))]:[]));
+  }
+}
+// mette via l'eroe in uso e torna alla scelta
+function changeHero(){
+  if(hero&&!store())return toast('Non riesco a salvare il personaggio in uso: prima esportalo dalle impostazioni.');
+  hero=null;try{localStorage.removeItem(KEY)}catch{}
+  sel=null;$('#hname').value='';clearIdeas();$$('#pick button').forEach(x=>x.setAttribute('aria-pressed','false'));
+  $$('dialog[open]').forEach(d=>d.close()); go('player'); drawLobby(); tick();
+}
+function joinTable(c){solo=false;me.code=c;jset('hq-tavolo',c);me.table=null;me.note='';connect()}
+$('#join2').onsubmit=e=>{
+  e.preventDefault(); const c=clean($('#jcode').value);
+  if(c.length!==5){$('#lstatus').textContent='Il codice è di 5 caratteri.';return}
+  joinTable(c);
+};
+$('#scan2').onclick=()=>$('#scanbtn').click();
+$('#lcancel').onclick=()=>leave('');
+$('#solo').onclick=()=>{solo=true;me.note='';drawLobby()};
+$('#swap').onclick=changeHero;
 function drawMe(){
+  drawLobby();
   const on=me.ok, t=me.table;
   $('#joinform').hidden=$('#scanbtn').hidden=!!me.code; $('#seat').hidden=!me.code;
   $('#jstatus').textContent=me.note||(me.code?(on?`Collegato al tavolo ${me.code}${t?.quest?' · '+txt(t.quest):''}`:`Cerco il tavolo ${me.code}…`):'');
@@ -14796,7 +14883,9 @@ document.addEventListener('roll',e=>{
 let beats=0;
 function tick(){
   if(me.code&&me.ok&&me.conn?.open){const s=JSON.stringify(summary());if(s!==me.sent){me.sent=s;me.conn.send({t:'hero',hero:summary()})}}
-  if(game&&host.open)pushTables();
+  if(game&&host.open){pushTables();pubLoops()}
+  if(!me.code)hearLoops([]);
+  drawVolBtn(); window.hqTurnUI?.();
 }
 setInterval(()=>{
   beats++; tick(); const now=Date.now();
@@ -14813,8 +14902,104 @@ document.addEventListener('visibilitychange',()=>{
   if(me.code){if(me.ok&&me.conn?.open){me.last=Date.now();me.conn.send({t:'ping'})}else connect()}
   if(game&&(!host.peer||host.peer.destroyed))startHost(false);else if(host.peer?.disconnected&&!host.peer.destroyed)host.peer.reconnect();
 });
+
+/* ===== audio condiviso: quello che suona il Master si sente anche dai giocatori ===== */
+const sndSent={}, CHUNK=16000;
+const fileKey=id=>files[id]?.blob?`${id}:${files[id].blob.size}`:'';
+const toOpen=fn=>{if(game&&host.open)for(const [pid,c] of Object.entries(host.conns))if(c.open)fn(c,pid)};
+function pubLoops(){
+  const list=Object.keys(live).filter(id=>loopOf(id)||own.some(o=>o.id===id)||(files[id]&&BOARD.flatMap(g=>g[1]).find(x=>x.id===id)?.loop))
+    .map(id=>({id,k:fileKey(id),g:Math.round(level(id)/50*busLevel(groupOf(id))*100)/100}));
+  const t=JSON.stringify(list);
+  toOpen((c,pid)=>{if(sndSent[pid]!==t){c.send({t:'loops',list});sndSent[pid]=t}});
+}
+document.addEventListener('snd',()=>setTimeout(pubLoops));
+window.hqShot=id=>toOpen(c=>c.send({t:'shot',id,k:fileKey(id),g:Math.round(level(id)/50*100)/100}));
+window.hqShush=()=>toOpen(c=>c.send({t:'shush'}));
+// i file caricati dal Master viaggiano a pezzetti, senza bloccare il resto
+async function sendFile(c,id){
+  const k=fileKey(id); c.sending=c.sending||new Set(); if(!k||c.sending.has(k))return; c.sending.add(k);
+  try{
+    const data=await files[id].blob.arrayBuffer(), n=Math.ceil(data.byteLength/CHUNK);
+    for(let i=0;i<n&&c.open;i++){
+      while(c.open&&(c.dataChannel?.bufferedAmount>262144||c.bufferSize>8))await new Promise(r=>setTimeout(r,40));
+      c.send({t:'fpart',k,i,n,data:data.slice(i*CHUNK,(i+1)*CHUNK)});
+    }
+  }finally{c.sending.delete(k)}
+}
+// ---- lato giocatore ----
+let rctx=null, rout=null, ears=jget('hq-ascolto',{v:70,m:false}), want=[];
+const rlive={}, rbuf={}, parts={}, asked={}, waiting={}, rshots=new Set();
+const gainOf=v=>Math.max(0,Math.min(3,Number(v)||0));
+function hearing(){
+  if(!rctx){
+    const AC=window.AudioContext||window.webkitAudioContext; if(!AC)return null;
+    rctx=new AC(); const lim=rctx.createDynamicsCompressor(); lim.connect(rctx.destination); rout=rctx.createGain(); rout.connect(lim); setEars();
+  }
+  if(rctx.state!=='running')rctx.resume().then(drawVolBtn,()=>{}); return rctx;
+}
+function setEars(){if(rout)rout.gain.value=ears.m?0:ears.v/55;jset('hq-ascolto',ears);drawVolBtn()}
+function need(id,k){if(me.ok&&me.conn?.open&&(!asked[k]||Date.now()-asked[k]>20000)){asked[k]=Date.now();me.conn.send({t:'need',id:id})}}
+async function takePart(m){
+  const k=txt(m.k,80), n=int(m.n,6000), i=int(m.i,6000); if(!k||!n||i>=n||!m.data)return;
+  const p=parts[k]=parts[k]||{a:[],got:0}; if(!p.a[i]){p.a[i]=new Uint8Array(m.data);p.got++} asked[k]=Date.now(); drawVolBtn();
+  if(p.got<n)return;
+  delete parts[k]; const c=hearing(); if(!c)return;
+  try{rbuf[k]=await c.decodeAudioData(await new Blob(p.a).arrayBuffer())}catch{toast('Non riesco a riprodurre un brano del Master.');rbuf[k]=null}
+  applyLoops(); const w=waiting[k]; delete waiting[k]; if(w&&Date.now()-w.at<8000)playShot(w.m); drawVolBtn();
+}
+function halt(id){const p=rlive[id]; if(!p)return; delete rlive[id]; p.end()}
+function applyLoops(){
+  Object.keys(rlive).forEach(id=>{const w=want.find(x=>x.id===id);if(!w||w.k!==rlive[id].k)halt(id)});
+  for(const w of want){
+    if(rlive[w.id]){rlive[w.id].vol.gain.value=gainOf(w.g);continue}
+    if(w.k&&!rbuf[w.k]){if(rbuf[w.k]!==null)need(w.id,w.k);continue}
+    const a=!w.k&&loopOf(w.id); if(!w.k&&!a)continue;
+    const c=hearing(); if(!c)return;
+    const vol=c.createGain(), out=c.createGain(); vol.gain.value=gainOf(w.g); out.connect(vol).connect(rout);
+    out.gain.setValueAtTime(0,c.currentTime); out.gain.linearRampToValueAtTime(1,c.currentTime+.8);
+    let nodes, timer;
+    if(w.k){const b=c.createBufferSource(); b.buffer=rbuf[w.k]; b.loop=true; b.connect(out); b.start(); nodes=[b]}
+    else{
+      nodes=a.init(c,out); let n=0,next=c.currentTime+.1;
+      (function loop(){if(next<c.currentTime)next=c.currentTime;while(next<c.currentTime+1.2)next+=a.tick(c,out,next,n++);timer=setTimeout(loop,300)})();
+    }
+    rlive[w.id]={k:w.k,vol,end:()=>{clearTimeout(timer);out.gain.setTargetAtTime(0,c.currentTime,.25);setTimeout(()=>{nodes.forEach(x=>{try{x.stop()}catch{}});vol.disconnect()},1200)}};
+  }
+}
+function hearLoops(list){
+  want=(Array.isArray(list)?list:[]).slice(0,20).map(x=>({id:txt(x.id,60),k:txt(x.k,80),g:x.g}));
+  applyLoops(); drawVolBtn();
+}
+function playShot(m){
+  const c=hearing(); if(!c||ears.m||c.state!=='running')return;
+  const id=txt(m.id,60), k=txt(m.k,80);
+  if(k&&!rbuf[k]){if(rbuf[k]!==null){waiting[k]={m,at:Date.now()};need(id,k)}return}
+  const vol=c.createGain(); vol.gain.value=gainOf(m.g); vol.connect(rout); rshots.add(vol); setTimeout(()=>{rshots.delete(vol);vol.disconnect()},k?rbuf[k].duration*1000+500:6000);
+  if(k){const b=c.createBufferSource();b.buffer=rbuf[k];b.connect(vol);b.start()}
+  else if(FX.concat(MFX).some(f=>f[0]===id))fxOf(id)(c,vol,c.currentTime+.03);
+}
+const hearShot=m=>playShot(m);
+function hush(){rshots.forEach(o=>o.disconnect());rshots.clear()}
+// il browser lascia suonare solo dopo un tocco
+['pointerdown','keydown'].forEach(e=>document.addEventListener(e,()=>{if(me.code)hearing()},true));
+const volBtn=el('button','',{type:'button',id:'pvol',hidden:true}), volDlg=el('dialog','',{id:'pvoldlg'});
+const volRange=el('input','',{type:'range',min:0,max:100,value:ears.v}); volRange.setAttribute('aria-label','Volume dei suoni del Master');
+const volMute=el('button','',{type:'button',className:'sq',id:'pmute'}), volInfo=el('p','',{id:'pvolinfo'});
+volRange.oninput=()=>{ears.v=Number(volRange.value);ears.m=false;setEars()};
+volMute.onclick=()=>{ears.m=!ears.m;if(ears.m)hush();setEars()};
+volBtn.onclick=()=>{hearing();drawVolBtn();volDlg.showModal()};
+volDlg.append(el('h3','Suoni del Master'),volInfo,volRange,volMute,el('button','Chiudi',{type:'button',className:'sq',onclick:()=>volDlg.close()}));
+document.body.append(volBtn,volDlg);
+function drawVolBtn(){
+  volBtn.hidden=!(me.code&&me.ok&&!game);
+  const off=ears.m||!ears.v; volBtn.textContent=off?'🔇':'🔊'; volBtn.setAttribute('aria-label',off?'Audio disattivato':'Volume dei suoni');
+  volMute.textContent=ears.m?'🔊 Riattiva audio':'🔇 Muto';
+  const loading=Object.keys(parts).length;
+  volInfo.textContent=loading?'Sto ricevendo un brano dal Master…':want.length?'Il Master sta suonando.':'Ora il Master non sta suonando nulla.';
+}
 const linked=clean((location.hash.match(/^#p=(\w+)/)||[])[1]||'');
-if(linked.length===5){me.code=linked;jset('hq-tavolo',linked)}
+if(linked.length===5){me.code=linked;jset('hq-tavolo',linked);go('player')}
 if(game&&(typeof game.party!=='object'||!game.party))game.party={};
 for(const step of [()=>drawHost(),()=>{if(game)startHost(false)},()=>drawMe(),()=>{if(me.code)connect()}])
   try{step()}catch(e){reportError(e)}
@@ -14933,7 +15118,7 @@ const hpOf=m=>{const s=adv.saves[adv.cur];s.hp=s.hp||{};return Number.isFinite(s
 function drawFoes(){
   if(!adv.saves[adv.cur])return;
   const foes=questFoes(adv.cur), notes=prepOf(adv.cur).notes;
-  $('#layer').replaceChildren(...noteMarks(foes),...foes.map(m=>{
+  $('#layer').replaceChildren(...noteMarks(foes),...foes.filter(m=>!isDead(m)).map(m=>{
     const hp=hpOf(m), dead=m.body!==null&&hp<1;
     const d=el('button','',{type:'button',className:'mk'+(dead?' dead':''),onclick:e=>{if(!e.detail&&!window.hqPick?.(m))openFoe(m)}}); cellStyle(d,...posOf(m)); d.dataset.k=m.key;
     if(m.kind==='balur'||m.kind==='stregone'){d.classList.add('boss');d.dataset.l=m.kind==='balur'?'B':'S'}
@@ -15129,7 +15314,7 @@ const isDead=m=>m.body!==null&&hpOf(m)<1;
 // sulla stessa casella vince chi è vivo
 function foeAt([x,y]){
   const here=questFoes(adv.cur).filter(m=>{const p=posOf(m);return p[0]===x&&p[1]===y});
-  return here.find(m=>!isDead(m))||here[0];
+  return here.find(m=>!isDead(m));
 }
 function setPos(m,[x,y]){
   const s=adv.saves[adv.cur]; s.pos=s.pos||{};
@@ -15286,7 +15471,7 @@ function mapState(){
   const s=adv.cur&&save_(); if(!s)return null;
   const set=seenSet(), heroes=heroesOn();
   return{n:adv.cur,seen:[...set],
-    foes:questFoes(adv.cur).map(m=>({m,p:posOf(m)})).filter(o=>isSeen(set,...o.p)).map(({m,p})=>({key:m.key,kind:m.kind,name:nameFoe(m),x:p[0],y:p[1],dead:isDead(m),wander:!!m.wander})),
+    foes:questFoes(adv.cur).filter(m=>!isDead(m)).map(m=>({m,p:posOf(m)})).filter(o=>isSeen(set,...o.p)).map(({m,p})=>({key:m.key,kind:m.kind,name:nameFoe(m),x:p[0],y:p[1],dead:isDead(m),wander:!!m.wander})),
     heroes:party().filter(([pid])=>heroes[pid]).map(([pid,h])=>({pid,cls:h.cls,name:h.name,x:heroes[pid][0],y:heroes[pid][1]}))};
 }
 window.hqExtra=()=>{const map=mapState(), b=game?.battle;return{map,battle:b&&map&&save_().battle===b.id?b:null}};
@@ -15303,6 +15488,7 @@ const commit=()=>{keepGame();pushTables();show(game.battle,'master')};
 window.hqFrom=(pid,msg)=>{
   if(!adv.cur||!save_())return;
   const b=game.battle, pos=heroesOn()[pid];
+  if((msg.t==='move'||msg.t==='attack')&&game.turn&&game.turn!==pid)return toPlayer(pid,{t:'msg',text:'Non è il tuo turno.'});
   if(msg.t==='move'){
     const x=int(msg.x,25),y=int(msg.y,18);
     if(pos&&isSeen(seenSet(),x,y)&&freeCell(x,y)&&!(b&&b.stage!=='done'&&save_().battle===b.id))moveHero(pid,x,y);
@@ -15383,7 +15569,9 @@ function drawMon(){
     const detail=!b.skulls?`Nessun teschio: ${b.fname} manca il colpo.`:!b.dmg?`${b.hname} para tutti i colpi.`:
       b.hp===0?`${b.hname} è caduto!`:`${b.hname} perde ${b.dmg} ${b.dmg===1?'punto':'punti'} Corpo (${b.hp}/${b.max}).`;
     const res=el('div','',{className:'bresult '+(win?'win':'lose')}); res.setAttribute('role','status');
-    res.append(el('strong',win?'Vittoria':'Sconfitto'),el('span',detail));
+    const saved_=b.skulls>0&&!b.dmg; // l'eroe ha parato tutto
+    if(saved_)res.className='bresult win';
+    res.append(el('strong',saved_?'Difeso':win?'Vittoria':'Sconfitto'),el('span',detail));
     foot.push(res,bbtn('Chiudi',()=>{closed=b.id;try{localStorage.setItem('hq-chiusa',b.id)}catch{}dlg.close();
       if(role==='master'){if($('#madv').hidden){go('madv')}showMap()}}));
   }
@@ -15530,7 +15718,7 @@ const sendMe=m=>{if(me.ok&&me.conn?.open)me.conn.send(m);else toast('Non sei col
 const scr=el('main','',{className:'screen',id:'hmap',hidden:true});
 scr.innerHTML=`<button type="button" class="back" id="hback">← Scheda</button><h2 id="htitle">Mappa dell'impresa</h2><p id="hinfo" class="note" role="status"></p>
 <div id="hscroll"><div id="hboard"><svg viewBox="0 0 26 19" aria-hidden="true"></svg><div id="hlayer"></div></div></div>
-<div id="hbar"><button type="button" class="main" id="hattack">⚔ Attacco</button><button type="button" class="main" id="hmove">👣 Muovi</button><button type="button" id="hzm" aria-label="Rimpicciolisci">−</button><button type="button" id="hzp" aria-label="Ingrandisci">+</button></div>`;
+<div id="hbar"><button type="button" class="main" id="hattack">⚔ Attacco</button><button type="button" class="main" id="hmove">👣 Muovi</button><button type="button" id="hzm" aria-label="Rimpicciolisci">−</button><button type="button" id="hzp" aria-label="Ingrandisci">+</button></div><button type="button" class="main" id="hend" hidden>⏭ Fine turno</button>`;
 $('#sheet').before(scr);
 let mode='', hz=1;
 const openBtn=el('button','🗺 Mappa dell\'impresa',{type:'button',className:'main',id:'tomap'}); $('#toshop').after(openBtn);
@@ -15597,9 +15785,10 @@ function drawH(){
   }
   if(plan&&plan.n===map.n)plan.path.forEach(([x,y],i)=>{if(!i)return;const d=el('span','',{className:'cstep'+(i===plan.path.length-1?' end':'')});at(d,x,y);list.push(d)});
   layer.replaceChildren(...list);
-  $('#hattack').disabled=!my; $('#hmove').disabled=!my;
+  const wait=waiting_(); if(wait)mode='';
+  $('#hattack').disabled=!my||wait; $('#hmove').disabled=!my||wait; $('#hend').hidden=!myTurn();
   $('#hattack').setAttribute('aria-pressed',mode==='attack'); $('#hmove').setAttribute('aria-pressed',mode==='move');
-  info.textContent=!set.size?'Il Master non ha ancora scoperto nulla.':!my?'La tua pedina non è ancora sulla mappa.':
+  info.textContent=wait?(me.table.turn==='zargon'?'Tocca a Zargon: aspetta il tuo turno.':'Aspetta il tuo turno.'):!set.size?'Il Master non ha ancora scoperto nulla.':!my?'La tua pedina non è ancora sulla mappa.':
     mode==='attack'?'Tocca il nemico lampeggiante che vuoi attaccare.':mode==='move'?'Tocca la casella dove vai.':'La tua pedina ha il bordo d\'oro.';
 }
 function openHmap(){if(!hero)return;mode='';go('hmap');drawH();
@@ -15717,7 +15906,7 @@ function propose(rolled){
   const map=me.table?.map, my=map?.heroes.find(h=>h.pid===pid); if(!my)return;
   plan={...think(map,my,turn.left,turn.acted),n:map.n,from:[my.x,my.y]}; drawH();
   showPanel([rolled,...plan.lines].filter(Boolean),[bbtn('✔ Fatto, esegui',execute,'main'),cancel_(),
-    bbtn('Fine turno',()=>{turn=null;stopPlan();cpuButtons();drawH()},'linkbtn')]);
+    bbtn('Fine turno',()=>{turn=null;stopPlan();cpuButtons();endTurn();drawH()},'linkbtn')]);
 }
 function execute(){
   const map=me.table?.map, my=map?.heroes.find(h=>h.pid===pid), p=plan;
@@ -15733,6 +15922,7 @@ function execute(){
 cgo.onclick=()=>{
   const map=me.table?.map, my=map?.heroes.find(h=>h.pid===pid);
   if(!me.ok||!my)return toast('La tua pedina non è ancora sulla mappa.');
+  if(waiting_())return toast('Aspetta il tuo turno.');
   if(me.table.battle&&me.table.battle.stage!=='done')return toast('Prima finite il combattimento in corso.');
   if(hero.body<1)return toast(`${hero.name} non ha più punti Corpo.`);
   mode='';
@@ -15756,6 +15946,46 @@ function takeHit(b){
 window.hqTable=t=>{takeHit(t.battle);if(!t.map||(plan&&t.map.n!==plan.n)){turn=null;stopPlan();cpuButtons()}drawH();if(t.battle&&t.battle.pid===pid)show(t.battle,'player');else if(current?.role==='player')show(null)};
 // il Master ritrova il duello in corso dopo una ricarica
 setTimeout(()=>{const b=game?.battle;if(b&&b.stage!=='done'&&adv.cur&&save_()?.battle===b.id)show(b,'master')},800);
+
+/* ===== turni di gioco ===== */
+const myTurn=()=>!!(me.ok&&me.code&&me.table?.turn===pid);
+const waiting_=()=>!!(me.ok&&me.table?.turn&&me.table.turn!==pid);
+function endTurn(){if(myTurn()){sendMe({t:'endturn'});turnDlg.close()}}
+const turnDlg=el('dialog','',{id:'myturn'}); turnDlg.setAttribute('aria-label','Tocca a te');
+turnDlg.append(el('p','⚔',{className:'big'}),el('h3','Tocca a te!'),el('button','Gioca',{type:'button',className:'main',id:'play',onclick:()=>{
+  try{localStorage.setItem('hq-giocato',turnKey())}catch{}
+  turnDlg.close(); turn=null; stopPlan(); cpuButtons(); openHmap();
+}}));
+turnDlg.addEventListener('cancel',e=>e.preventDefault());
+document.body.append(turnDlg);
+const turnKey=()=>`${me.code}:${me.table?.seq}`;
+const hend2=el('button','⏭ Fine turno',{type:'button',className:'main',id:'tend',hidden:true,onclick:()=>endTurn()}); $('#turnline').after(hend2);
+$('#hend').onclick=()=>{mode='';turn=null;stopPlan();cpuButtons();endTurn()};
+// Master: barra del turno sopra la mappa, e i nemici sconfitti recuperabili in caso di errore
+const mbar=el('div','',{id:'mturn'}), mnext=el('button','',{type:'button',className:'mnext',onclick:()=>nextTurn()}), mdead=el('button','',{type:'button',className:'mdead'});
+mbar.append(mnext,mdead); $('.mapbox').append(mbar);
+const fallen=()=>adv.cur&&save_()?questFoes(adv.cur).filter(isDead):[];
+mdead.onclick=()=>{
+  $('#markbody').className='nocard';
+  $('#markbody').replaceChildren(el('div','',{className:'finfo'}));
+  $('#markbody').firstChild.append(el('h3','Nemici sconfitti'),...fallen().map(m=>el('button',m.title,{type:'button',className:'sq',onclick:()=>{$('#markbox').close();openFoe(m)}})));
+  $('#markbox').showModal();
+};
+function drawMasterBar(){
+  const n=fallen().length;
+  mnext.hidden=!game?.turn&&!(game&&Object.keys(game.party).length);
+  if(game){const t=game.turn?`Turno: ${turnName()} ▸`:'▶ Inizia i turni';if(mnext.textContent!==t)mnext.textContent=t}
+  mdead.hidden=!n; const d=`☠ ${n}`; if(mdead.textContent!==d){mdead.textContent=d;mdead.setAttribute('aria-label',`Nemici sconfitti: ${n}`)}
+}
+window.hqTurnUI=()=>{
+  drawMasterBar();
+  const mine=myTurn()&&!!hero; hend2.hidden=!mine;
+  const playing=['#sheet','#hmap','#shop'].some(x=>$(x)&&!$(x).hidden);
+  let done=''; try{done=localStorage.getItem('hq-giocato')||''}catch{}
+  if(mine&&playing&&done!==turnKey()&&!document.querySelector('dialog[open]')){turnDlg.showModal();buzz()}
+  else if(!mine&&turnDlg.open)turnDlg.close();
+  if(!scr.hidden&&scr.dataset.turn!==String(me.table?.turn)){scr.dataset.turn=String(me.table?.turn);drawH()}
+};
 }
 </script>
 </body>
