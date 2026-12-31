@@ -787,6 +787,36 @@ dialog[open]{animation:pop .28s cubic-bezier(.2,.9,.3,1.2)}
 .under .ctl{display:flex;align-items:center;gap:10px}
 .paper.form .flist{border:0!important;box-shadow:none!important}
 .paper.form #fplayer,.paper.form #fname{font-size:4.8cqw;text-align:left;border:0;color:#1d1a3a}
+.paper.form .flabel.eqopen{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:1cqw;background:none;border:0;box-shadow:none;cursor:pointer;padding-top:1cqw;min-height:0;text-shadow:none;border-radius:0}
+.paper.form .eqopen em{font:700 3.4cqw 'Alegreya',serif;color:#fff4dc;background:#8a2a20;border-radius:99px;padding:1cqw 2.6cqw}
+.paper.form .flist ul{display:grid;grid-template-columns:1fr 1fr;gap:1.4cqw;align-content:start}
+.paper.form .flist li{display:block;min-width:0}
+.paper.form .flist li .gear{display:flex;align-items:center;gap:1.6cqw;width:100%;height:100%;min-height:11cqw;padding:1cqw 1.8cqw;border:.5cqw solid #b79a8c;border-radius:2cqw;background:#f5eee8;box-shadow:none;cursor:pointer;text-align:left;font:3.9cqw/1.1 'MedievalSharp',serif;color:#1d1a3a;text-shadow:none;margin:0}
+.paper.form .flist li .gear i{flex:none;width:4.2cqw;height:4.2cqw;border-radius:50%;border:.6cqw solid #7a4a3a;background:#fff}
+.paper.form .flist li .gear.on{border-color:#a3231b;background:#f3d9d3;box-shadow:inset 0 0 0 .4cqw #a3231b}
+.paper.form .flist li .gear.on i{background:#a3231b;border-color:#a3231b;box-shadow:inset 0 0 0 .8cqw #fff}
+.paper.form .flist{cursor:pointer}
+#equip{width:min(560px,94vw);max-height:88vh;padding:16px;border:2px solid #d0a52c;border-radius:14px;background:#1c100c;color:#f1e4cc;box-shadow:0 0 0 3px #120403,0 0 40px #ffb02a55,0 20px 40px #000d}
+#equip::backdrop{background:#000b}
+#equip h3{margin:0;text-align:center;color:#ffe2a0}
+#eqsum{margin:4px 0 12px;text-align:center}
+#eqlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+#eqlist li{display:flex;gap:8px;border:2px solid #6a4a2a;border-radius:12px;padding:6px;background:#2a1812}
+#eqlist li.on{border-color:#ffd83b;background:#43200f;box-shadow:0 0 16px #ffb02a66}
+#eqlist li.none{justify-content:center;padding:18px}
+#eqlist .pick{flex:1;min-width:0;display:flex;align-items:center;gap:12px;background:none;border:0;box-shadow:none;color:inherit;text-align:left;cursor:pointer;padding:0;min-height:88px;text-shadow:none}
+#eqlist .pick img{width:66px;height:88px;object-fit:cover;object-position:top;border-radius:6px;flex:none}
+#eqlist .pick span{display:flex;flex-direction:column;gap:3px;min-width:0}
+#eqlist .pick b{font:700 1.15rem var(--serif);color:#ffe9c0}
+#eqlist .pick small{font-size:.95rem}
+#eqlist .pick em{font-size:.85rem;color:#d9b98a}
+#eqlist .on .pick em{color:#ffd83b;font-weight:700;font-style:normal}
+#eqlist li>div{display:flex;flex-direction:column;justify-content:center;gap:6px}
+#eqlist li>div button{min-height:40px;min-width:80px;padding:4px 8px;border-radius:8px;border:1px solid #8a6a1d;background:#1c100c;color:#f1e4cc;cursor:pointer}
+#eqlist li>div .del{color:#ff9a8a}
+.eqfoot{position:sticky;bottom:-16px;display:flex;gap:10px;padding:12px 0 2px;background:#1c100c}
+.eqfoot button{flex:1;min-height:48px;margin:0}
+#eqshop{border:1px solid #8a6a1d;border-radius:10px;background:#2a1812;color:#f1e4cc;cursor:pointer}
 </style>
 </head>
 <body>
@@ -968,6 +998,8 @@ s.addEventListener('click',end);s.addEventListener('keydown',end);setTimeout(end
   <div id="installbox" hidden><p class="note" id="installhow"></p><button type="button" class="main" id="installbtn" hidden>Installa l'app</button></div>
   <button type="button" class="main" id="closeset">Chiudi</button>
 </dialog>
+<dialog id="equip" aria-labelledby="eqtitle"><h3 id="eqtitle"></h3><p id="eqsum" role="status"></p><ul id="eqlist"></ul>
+<div class="eqfoot"><button type="button" id="eqshop">Vai al negozio</button><button type="button" class="main" id="eqclose">Fatto</button></div></dialog>
 <dialog id="zoom"><img alt="Carta ingrandita"></dialog>
 
 <main class="screen" id="player" hidden>
@@ -1022,9 +1054,9 @@ s.addEventListener('click',end);s.addEventListener('keydown',end);setTimeout(end
 <output class="fx fval" style="left:29.72%;top:23.48%;width:19.28%;height:4.55%" id="tdef"></output>
 <output class="fx fval" style="left:51.00%;top:23.48%;width:20.28%;height:4.55%" id="tbody"></output>
 <output class="fx fval" style="left:72.29%;top:23.48%;width:20.08%;height:4.55%" id="tmind"></output>
-<b class="fx flabel" style="left:4.02%;top:29.65%;width:24.50%;height:3.03%">Armi:</b>
+<button type="button" class="fx flabel eqopen" data-eq="w" style="left:4.02%;top:29.65%;width:24.50%;height:3.03%"><span>Armi:</span><em>scegli ›</em></button>
 <div class="fx flist" style="left:26.51%;top:29.55%;width:70.68%;height:14.18%"><ul id="weapons"></ul></div>
-<b class="fx flabel" style="left:4.02%;top:44.37%;width:22.49%;height:3.03%">Armatura:</b>
+<button type="button" class="fx flabel eqopen" data-eq="a" style="left:4.02%;top:44.37%;width:22.49%;height:3.03%"><span>Armatura:</span><em>scegli ›</em></button>
 <div class="fx flist" style="left:26.51%;top:44.16%;width:70.68%;height:14.61%"><ul id="armor"></ul></div>
 <b class="fx flabel" style="left:4.02%;top:59.52%;width:30.52%;height:3.46%">Punti Corpo:</b>
 <div class="fx fgrid" style="left:4.42%;top:59.74%;width:92.05%;height:13.31%" id="grid"></div>
@@ -1241,6 +1273,33 @@ function render(){
 }
 for(const [id,k] of [['fplayer','player'],['fname','name'],['other','other'],['gold','gold']])
   $('#'+id).oninput=e=>{hero[k]=e.target.value;save()};
+function wield(x){hero.hand=x.id;if(x.two)hero.worn=hero.worn.filter(i=>item(i).slot!=='shield')}
+function wear(x){
+  if(hero.worn.includes(x.id)){hero.worn=hero.worn.filter(i=>i!==x.id);return}
+  if(x.slot)hero.worn=hero.worn.filter(i=>item(i).slot!==x.slot);
+  if(x.slot==='shield'&&item(hero.hand)?.two)hero.hand=hero.inv.find(i=>item(i).slot==='w'&&!item(i).two)||'';
+  hero.worn.push(x.id)}
+function discard(x){hero.inv.splice(hero.inv.indexOf(x.id),1);
+  if(!has(x.id)){hero.worn=hero.worn.filter(i=>i!==x.id);if(hero.hand===x.id)hero.hand=hero.inv.find(i=>item(i).slot==='w')||''}}
+let eqKind='w', eqArmed='';
+function renderEquip(){
+  const w=eqKind==='w', own=[...new Set(hero.inv)].map(item).filter(x=>w?x.slot==='w':x.cat==='def'), st=stats();
+  $('#eqtitle').textContent=w?'Scegli l\'arma':'Scegli l\'armatura';
+  $('#eqsum').textContent=w?`Ora tiri ${st.att} dadi in attacco`:`Ora tiri ${st.def} dadi in difesa`;
+  const act=(fn)=>{fn();save();render()};
+  $('#eqlist').replaceChildren(...own.map(x=>{
+    const on=w?hero.hand===x.id:hero.worn.includes(x.id), row=el('li','',{className:on?'on':''});
+    const pick=el('button','',{type:'button',className:'pick',onclick:()=>{eqArmed='';act(()=>w?wield(x):wear(x))}});
+    const txt=el('span');
+    txt.append(el('b',x.name),el('small',w?`${x.d} ${x.d===1?'dado':'dadi'} in attacco${x.two?' · a 2 mani':''}`:x.def?`+${x.def} in difesa`:(x.note||'Protezione')),el('em',on?(w?'In mano':'Indossata'):(w?'Tocca per impugnare':'Tocca per indossare')));
+    pick.append(el('img','',{src:x.img,alt:''}),txt); pick.setAttribute('aria-pressed',on);
+    const card=el('button','Carta',{type:'button',onclick:()=>zoom(x)});
+    const del=el('button',eqArmed===x.id?'Confermi?':'Togli',{type:'button',className:'del',onclick:()=>{
+      if(eqArmed!==x.id){eqArmed=x.id;renderEquip();return} eqArmed=''; act(()=>discard(x))}});
+    const side=el('div'); side.append(card,del); row.append(pick,side); return row}));
+  if(!own.length)$('#eqlist').append(el('li',w?'Non hai armi: comprale al negozio.':'Non hai armature: comprale al negozio.',{className:'none'}));
+}
+function openEquip(kind){eqKind=kind;eqArmed='';renderEquip();$('#equip').showModal()}
 function renderKit(){
   const row=(x,extra)=>{const li=el('li');li.append(...extra);return li};
   const act=(t,fn,label)=>{const b=el('button',t,{type:'button',className:'mini',onclick:()=>{fn();save();render()}});if(label)b.setAttribute('aria-label',label);return b};
@@ -1248,18 +1307,11 @@ function renderKit(){
   const drop=x=>act('×',()=>{hero.inv.splice(hero.inv.indexOf(x.id),1);
     if(!has(x.id)){hero.worn=hero.worn.filter(i=>i!==x.id);if(hero.hand===x.id)hero.hand=hero.inv.find(i=>item(i).slot==='w')||''}},'Togli '+x.name);
   const own=hero.inv.map(item);
-  $('#weapons').replaceChildren(...own.filter(x=>x.slot==='w').map(x=>{
-    const r=act(hero.hand===x.id?'◉':'○',()=>{hero.hand=x.id;if(x.two)hero.worn=hero.worn.filter(i=>item(i).slot!=='shield')},'Impugna '+x.name);
-    const name=show(x);name.textContent+=` (${x.d}${x.two?', 2 mani':''})`;
-    return row(x,[r,name,drop(x)])}));
-  $('#armor').replaceChildren(...own.filter(x=>x.cat==='def').map(x=>{
-    const on=hero.worn.includes(x.id);
-    const r=act(on?'☑':'☐',()=>{
-      if(on){hero.worn=hero.worn.filter(i=>i!==x.id);return}
-      if(x.slot)hero.worn=hero.worn.filter(i=>item(i).slot!==x.slot);
-      if(x.slot==='shield'&&item(hero.hand)?.two)hero.hand=hero.inv.find(i=>item(i).slot==='w'&&!item(i).two)||'';
-      hero.worn.push(x.id)},(on?'Togliti ':'Indossa ')+x.name);
-    return row(x,[r,show(x),drop(x)])}));
+  const chip=(x,on,text,fn,label)=>{const li=el('li'),btn=el('button','',{type:'button',className:'gear'+(on?' on':''),onclick:e=>{e.stopPropagation();fn();save();render()}});
+    btn.append(el('i',''),el('span',text)); btn.setAttribute('aria-pressed',on); btn.setAttribute('aria-label',label+' '+x.name); li.append(btn); return li};
+  $('#weapons').replaceChildren(...own.filter(x=>x.slot==='w').map(x=>chip(x,hero.hand===x.id,`${x.name} · ${x.d}`,()=>wield(x),'Impugna')));
+  $('#armor').replaceChildren(...own.filter(x=>x.cat==='def').map(x=>chip(x,hero.worn.includes(x.id),x.name,()=>wear(x),hero.worn.includes(x.id)?'Togliti':'Indossa')));
+  if($('#equip').open)renderEquip();
   $('#things').replaceChildren(...own.filter(x=>x.slot!=='w'&&x.cat!=='def').map(x=>{
     const parts=[show(x)]; if(x.use)parts.push(act('Usa',()=>hero.inv.splice(hero.inv.indexOf(x.id),1))); parts.push(drop(x));
     return row(x,parts)}));
@@ -1271,6 +1323,10 @@ function renderKit(){
     d.append(el('span',label+(cap?' (5 per 1 moneta)':': serve un contenitore')),ctl);return[d]}));
 }
 const capacity=k=>hero.inv.map(item).filter(x=>x.holds===k).reduce((t,x)=>t+x.cap,0);
+$$('.eqopen').forEach(b=>b.onclick=()=>openEquip(b.dataset.eq));
+for(const [id,k] of [['weapons','w'],['armor','a']])$('#'+id).parentElement.onclick=e=>{if(!e.target.closest('button'))openEquip(k)};
+$('#eqclose').onclick=()=>$('#equip').close();
+$('#eqshop').onclick=()=>{$('#equip').close();$('#toshop').click()};
 function zoom(x){$('#zoom img').src=x.img;$('#zoom').showModal()}
 $('#zoom').onclick=()=>$('#zoom').close();
 
