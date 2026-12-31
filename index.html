@@ -238,6 +238,8 @@ dialog::backdrop{background:rgba(0,0,0,.85)}
 @media (min-width:700px) and (min-height:600px){#home{height:100vh;height:100dvh;min-height:0}#home h1.logo{margin:14px 56px 0}.logo img{max-height:26vh}#home .roles{min-height:0}}
 #settings{width:min(94vw,460px);max-width:none;max-height:90dvh;overflow:auto;padding:16px;background:var(--bg);color:var(--ink);border:3px solid #8b8f94;border-radius:14px;box-shadow:0 0 0 3px #07080a}
 #settings h2{margin-bottom:12px;color:var(--gold)}
+/* il tasto Chiudi resta sempre in vista mentre si scorre */
+#settings #closeset{position:sticky;bottom:-4px;z-index:3;width:100%;margin:0;box-shadow:0 -10px 14px var(--bg),0 10px 0 12px var(--bg)}
 #settings section{display:flex;flex-direction:column;gap:8px;margin-bottom:18px}
 .themes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .themes button{display:flex;align-items:center;gap:8px;padding:10px;border-radius:10px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font:700 .9rem var(--serif);cursor:pointer;text-align:left}
@@ -1053,8 +1055,8 @@ s.addEventListener('click',end);s.addEventListener('keydown',end);setTimeout(end
   <div class="wares" id="wares"></div>
 </main>
 <button type="button" id="gear" aria-label="Impostazioni"></button>
-<dialog id="settings" aria-labelledby="stitle"><p class="note" id="hqver"></p>
-  <h2 id="stitle">Impostazioni</h2>
+<dialog id="settings" aria-labelledby="stitle">
+  <h2 id="stitle">Impostazioni</h2><p class="note" id="hqver"></p>
   <section>
     <h3>Personaggi</h3>
     <button type="button" class="main" id="savehero">Salva il personaggio</button>
@@ -1175,7 +1177,7 @@ s.addEventListener('click',end);s.addEventListener('keydown',end);setTimeout(end
 
 <div id="toasts" role="status"></div>
 <script>
-window.hqVer='31/12 14:30'; window.hqMuted=0;
+window.hqVer='31/12 14:33'; window.hqMuted=0;
 // "Script error." senza riga: Safari non dice nulla su cosa sia (di solito non è codice dell'app): si conta e basta
 addEventListener('error',e=>{if(!e.message)return;if(!e.lineno&&/^Script error/i.test(e.message)){window.hqMuted++;return}let b=document.getElementById('oops');
   if(!b){b=document.createElement('p');b.id='oops';b.onclick=()=>b.remove();document.body.append(b)}
