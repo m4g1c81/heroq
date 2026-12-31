@@ -221,7 +221,8 @@ dialog::backdrop{background:rgba(0,0,0,.85)}
 .paper .names label{flex-direction:column;align-items:stretch;gap:0}
 .paper #fplayer,.paper #fname{font-family:'MedievalSharp',var(--serif);font-size:1.55rem;text-align:center;color:#2a1206}
 #pvol{position:absolute;top:calc(10px + env(safe-area-inset-top));right:calc(max(16px,50% - 284px) + 54px);z-index:5;width:46px;height:46px;padding:0;border-radius:50%;border:2px solid #8b8f94;background:#1d2024;font-size:1.25rem;line-height:1}
-#pvol[hidden]{display:none}
+#pvol[hidden],#pwake[hidden]{display:none}
+#pwake{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:20;min-height:52px;border-radius:14px;border:2px solid #ffd83b;background:#7a1c16;color:#fff1d6;font:700 1.05rem var(--serif);box-shadow:0 0 24px #000c;cursor:pointer}
 #pvoldlg{width:min(92vw,320px);border-radius:12px;border:2px solid #8b8f94;background:#22161a;color:#f3e6c8;text-align:center}
 #pvoldlg::backdrop{background:#000a}#pvoldlg input{width:100%;height:44px;accent-color:#c9302c}#pvoldlg button{margin:6px 4px}
 #mturn{position:absolute;left:8px;bottom:8px;display:flex;gap:6px;z-index:4}
@@ -14982,21 +14983,34 @@ function playShot(m){
 const hearShot=m=>playShot(m);
 function hush(){rshots.forEach(o=>o.disconnect());rshots.clear()}
 // il browser lascia suonare solo dopo un tocco
-['pointerdown','keydown'].forEach(e=>document.addEventListener(e,()=>{if(me.code)hearing()},true));
+// iPhone e iPad sbloccano l'audio solo al rilascio del dito (touchend/click), non quando lo si appoggia
+function unlock(){
+  if(!me.code&&!rctx)return;
+  // con 'playback' l'iPhone suona anche con il tasto silenzioso inserito
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
+  const c=hearing(); if(!c)return;
+  try{const b=c.createBufferSource();b.buffer=c.createBuffer(1,1,22050);b.connect(c.destination);b.start()}catch{}
+  setTimeout(drawVolBtn,300);
+}
+['touchend','pointerup','click','keydown'].forEach(e=>document.addEventListener(e,unlock,true));
+const beep=()=>{const c=hearing(); if(!c)return; [523,659,784].forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+.05+i*.18;o.frequency.value=f;g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g).connect(rout);o.start(t);o.stop(t+.32)})};
+const wake=el('button','🔊 Tocca per sentire i suoni del Master',{type:'button',id:'pwake',hidden:true,onclick:()=>{ears.m=false;setEars();unlock()}});
 const volBtn=el('button','',{type:'button',id:'pvol',hidden:true}), volDlg=el('dialog','',{id:'pvoldlg'});
 const volRange=el('input','',{type:'range',min:0,max:100,value:ears.v}); volRange.setAttribute('aria-label','Volume dei suoni del Master');
 const volMute=el('button','',{type:'button',className:'sq',id:'pmute'}), volInfo=el('p','',{id:'pvolinfo'});
 volRange.oninput=()=>{ears.v=Number(volRange.value);ears.m=false;setEars()};
 volMute.onclick=()=>{ears.m=!ears.m;if(ears.m)hush();setEars()};
 volBtn.onclick=()=>{hearing();drawVolBtn();volDlg.showModal()};
-volDlg.append(el('h3','Suoni del Master'),volInfo,volRange,volMute,el('button','Chiudi',{type:'button',className:'sq',onclick:()=>volDlg.close()}));
-document.body.append(volBtn,volDlg);
+volDlg.append(el('h3','Suoni del Master'),volInfo,volRange,volMute,el('button','🔔 Prova audio',{type:'button',className:'sq',id:'ptest',onclick:()=>{ears.m=false;setEars();unlock();beep()}}),el('button','Chiudi',{type:'button',className:'sq',onclick:()=>volDlg.close()}));
+document.body.append(volBtn,volDlg,wake);
 function drawVolBtn(){
-  volBtn.hidden=!(me.code&&me.ok&&!game);
+  volBtn.hidden=!(me.code&&me.ok);
+  // il Master sta suonando ma il telefono non ha ancora il permesso: lo si chiede in modo visibile
+  wake.hidden=!(me.code&&me.ok&&want.length&&!ears.m&&rctx?.state!=='running');
   const off=ears.m||!ears.v; volBtn.textContent=off?'🔇':'🔊'; volBtn.setAttribute('aria-label',off?'Audio disattivato':'Volume dei suoni');
   volMute.textContent=ears.m?'🔊 Riattiva audio':'🔇 Muto';
   const loading=Object.keys(parts).length;
-  volInfo.textContent=loading?'Sto ricevendo un brano dal Master…':want.length?'Il Master sta suonando.':'Ora il Master non sta suonando nulla.';
+  volInfo.textContent=rctx&&rctx.state!=='running'?'Audio bloccato dal telefono: tocca «Prova audio».':loading?'Sto ricevendo un brano dal Master…':want.length?`Il Master sta suonando: ${want.map(w=>w.id.startsWith('brano-')?'un suo brano':nameOf(w.id)).join(', ')}.`:'Ora il Master non sta suonando nulla.';
 }
 const linked=clean((location.hash.match(/^#p=(\w+)/)||[])[1]||'');
 if(linked.length===5){me.code=linked;jset('hq-tavolo',linked);go('player')}
