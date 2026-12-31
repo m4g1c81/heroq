@@ -836,6 +836,17 @@ dialog[open]{animation:pop .28s cubic-bezier(.2,.9,.3,1.2)}
 #hboard .art{mix-blend-mode:multiply}
 #hboard .door rect{fill:#8a4f1d;stroke:#ffd45a;stroke-width:.07}#hboard .door path{stroke:#3a1d08;stroke-width:.05}#hboard .door circle{fill:#ffd45a}
 #hlayer{position:absolute;inset:0}
+#hlayer .cstep{pointer-events:none;z-index:4;background:radial-gradient(circle,#2b8cff 0 24%,#fff 26% 32%,transparent 34%)}
+#hlayer .cstep.end{background:#2b8cff66;border:2px solid #2b8cff;border-radius:50%;animation:blink .6s ease-in-out infinite alternate}
+#hmap.cpu #hscroll{max-height:52vh}
+#cpubar{display:flex;gap:8px;margin-top:8px}#cpubar button{flex:1;margin:0;min-height:46px;padding:6px 8px;white-space:nowrap}
+#cputog,#cpuplan button.num{border:1px solid #8a6a1d;border-radius:10px;background:#2a1812;color:#f1e4cc;font:inherit;cursor:pointer}
+#cputog[aria-pressed=true]{color:#ffd83b;border-color:#ffd83b;box-shadow:0 0 12px #ffb02a99}
+#cpubar [hidden],#cpuplan[hidden]{display:none}
+#cpuplan{position:fixed;left:8px;right:8px;bottom:8px;max-width:620px;margin:0 auto;z-index:40;box-shadow:0 -6px 24px #000c;padding:10px 12px;border:2px solid #2b8cff;border-radius:12px;background:#160d0aee;text-align:center}
+#cpuplan p{margin:0 0 6px;font-size:1.05rem;color:#f4e7c8}
+#cpuplan div{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}
+#cpuplan button{margin:0;width:auto}#cpuplan button.num{min-width:44px;min-height:44px}
 #hlayer>*{position:absolute;width:calc(100%/26);height:calc(100%/19);padding:0;margin:0;min-height:0;min-width:0;box-sizing:border-box}
 #hlayer .htok{border-radius:50%;background-size:cover;background-position:center;border:2px solid #3b7d5c;box-shadow:0 2px 4px #000a;z-index:2;color:#d0201a;font:900 clamp(10px,2.2vw,22px)/1 sans-serif;cursor:pointer}
 #hlayer .htok.me{border-color:#e8e2d4;background-position:top}#hlayer .htok.mine{border-color:#ffd83b;box-shadow:0 0 10px 3px #ffd83b}
@@ -2929,7 +2940,7 @@ function drawMon(){
   }
   if(role==='master'&&b.stage!=='done')foot.push(bbtn('Annulla attacco',cancelBattle,'linkbtn'));
   dlg.replaceChildren(el('h3',`${b.fname} attacca ${b.hname}`),art(b),...rows,...foot);
-  keepSpinning();
+  keepSpinning(); setTimeout(autoRoll);
 }
 function keepSpinning(){dlg.querySelectorAll('[data-spin]').forEach(box=>{const t=setInterval(()=>{if(!box.isConnected||!spinning[box.dataset.spin])return clearInterval(t);
     box.querySelectorAll('img').forEach(i=>i.src=ICON[FACES[rnd(6)]][0])},110)})}
@@ -2979,7 +2990,7 @@ function draw(){
   }
   dlg.replaceChildren(...top,...rows,...foot);
   // i dadi ancora in movimento continuano a girare dopo un ridisegno
-  keepSpinning();
+  keepSpinning(); setTimeout(autoRoll);
 }
 function show(b,role){
   if(!b){current=null;if(dlg.open)dlg.close();return}
@@ -3135,6 +3146,7 @@ function drawH(){
   for(const h of map.heroes){
     const t=el('span','',{className:'htok me'+(h.pid===pid?' mine':'')}); at(t,h.x,h.y); if(H[h.cls])t.style.backgroundImage=`url(${H[h.cls].img})`; t.title=h.name; list.push(t);
   }
+  if(plan&&plan.n===map.n)plan.path.forEach(([x,y],i)=>{if(!i)return;const d=el('span','',{className:'cstep'+(i===plan.path.length-1?' end':'')});at(d,x,y);list.push(d)});
   layer.replaceChildren(...list);
   $('#hattack').disabled=!my; $('#hmove').disabled=!my;
   $('#hattack').setAttribute('aria-pressed',mode==='attack'); $('#hmove').setAttribute('aria-pressed',mode==='move');
@@ -3156,12 +3168,143 @@ $('#hmove').onclick=()=>{mode=mode==='move'?'':'move';drawH()};
 const setHz=z=>{hz=Math.max(1,Math.min(3,z));$('#hboard').style.width=hz*100+'%'};
 $('#hzp').onclick=()=>setHz(hz+.5); $('#hzm').onclick=()=>setHz(hz-.5);
 if(innerWidth<600)setHz(2);
+/* ----- giocatore CPU: decide mosse e azioni, voi muovete la miniatura ----- */
+let cpu=false, turn=null, plan=null;
+try{cpu=localStorage.getItem('hq-cpu')==='1'}catch{}
+const autoDone=new Set();
+// tira da sola i dadi del duello (solo con i dadi virtuali attivi)
+function autoRoll(){
+  if(!cpu||!diceOn()||!current||current.role!=='player'||current.b.pid!==pid)return;
+  const key=current.b.id+current.b.stage; if(autoDone.has(key)||!['roll','defend'].includes(current.b.stage))return;
+  const btn_=dlg.querySelector('button.main'); if(!btn_)return;
+  autoDone.add(key); setTimeout(()=>{if(current&&current.b.id+current.b.stage===key)dlg.querySelector('button.main')?.click()},1400);
+}
+const panel=el('div','',{id:'cpuplan',hidden:true}); panel.setAttribute('role','status');
+const cbar=el('div','',{id:'cpubar'});
+const ctog=el('button','🤖 Gioca la CPU',{type:'button',id:'cputog'}), cgo=el('button','▶ Fai il turno',{type:'button',className:'main',id:'cpugo'});
+cbar.append(ctog,cgo); $('#hbar').before(panel,cbar);
+const stopPlan=()=>{plan=null;panel.hidden=true;panel.replaceChildren()};
+function cpuButtons(){
+  ctog.setAttribute('aria-pressed',cpu); cgo.hidden=!cpu; scr.classList.toggle('cpu',cpu);
+  cgo.textContent=turn?`▶ Continua (${turn.left})`:'▶ Fai il turno';
+}
+ctog.onclick=()=>{cpu=!cpu;turn=null;stopPlan();try{localStorage.setItem('hq-cpu',cpu?'1':'0')}catch{}cpuButtons();drawH()};
+
+// cosa fa la CPU con i passi che ha: restituisce percorso, attacco e frasi per il giocatore
+function think(map,my,left,acted){
+  const n=map.n, set=new Set(map.seen), doors=new Set((OBJ[n]?.d||[]).map(d=>d.join()));
+  const K=(x,y)=>x+','+y, STEP=[[1,0],[-1,0],[0,1],[0,-1]];
+  const door=(ax,ay,bx,by)=>doors.has(ax===bx?`h,${ax},${Math.max(ay,by)}`:`v,${Math.max(ax,bx)},${ay}`);
+  const link=(ax,ay,bx,by)=>inside(bx,by)&&inside(ax,ay)&&(zone(ax,ay)===zone(bx,by)||door(ax,ay,bx,by));
+  const live=map.foes.filter(f=>!f.dead), foeOn=(x,y)=>live.some(f=>f.x===x&&f.y===y);
+  const mates=map.heroes.filter(h=>h.pid!==pid);
+  const pass=(x,y)=>isSeen(set,x,y)&&!blocked(x,y,n)&&!foeOn(x,y);
+  const free=(x,y)=>pass(x,y)&&!mates.some(h=>h.x===x&&h.y===y);
+  // distanze a piedi da dove si trova
+  const prev=new Map([[K(my.x,my.y),null]]), dist=new Map([[K(my.x,my.y),0]]), queue=[[my.x,my.y]];
+  for(let i=0;i<queue.length;i++){const [x,y]=queue[i];
+    for(const [dx,dy] of STEP){const a=x+dx,b=y+dy,k=K(a,b); if(dist.has(k)||!link(x,y,a,b)||!pass(a,b))continue;
+      dist.set(k,dist.get(K(x,y))+1); prev.set(k,[x,y]); queue.push([a,b])}}
+  const route=c=>{const p=[];for(let q=c;q;q=prev.get(K(...q)))p.unshift(q);return p};
+  const w=item(hero.hand), ranged=!!w?.ammo, armed=!ranged||(hero[w.ammo]||0)>0;
+  // con arco e balestra serve la linea di vista: stessa stanza, o corridoio in linea retta
+  const sight=(x,y,f)=>{
+    if(roomOf(x,y)>=0||roomOf(f.x,f.y)>=0)return zone(x,y)===zone(f.x,f.y);
+    if(x!==f.x&&y!==f.y)return false;
+    const dx=Math.sign(f.x-x),dy=Math.sign(f.y-y);
+    for(let a=x+dx,b=y+dy;a!==f.x||b!==f.y;a+=dx,b+=dy)if(roomOf(a,b)>=0||blocked(a,b,n)||foeOn(a,b))return false;
+    return true;
+  };
+  const hits=(x,y,f)=>{
+    const dx=Math.abs(x-f.x),dy=Math.abs(y-f.y);
+    if(ranged)return (dx>1||dy>1)&&sight(x,y,f);
+    if(dx+dy===1)return link(x,y,f.x,f.y);
+    return DIAG.includes(hero.hand)&&dx===1&&dy===1&&((link(x,y,f.x,y)&&link(f.x,y,f.x,f.y))||(link(x,y,x,f.y)&&link(x,f.y,f.x,f.y)));
+  };
+  const best=goals=>goals.sort((a,b)=>a.d-b.d)[0];
+  const cells=[...dist].map(([k,d])=>{const [x,y]=k.split(',').map(Number);return{x,y,d}}).filter(c=>free(c.x,c.y));
+  // percorre il più possibile la strada verso una meta, senza fermarsi su un compagno
+  const walk=goal=>{const p=route([goal.x,goal.y]);let i=Math.min(left,p.length-1);while(i>0&&!free(...p[i]))i--;return p.slice(0,i+1)};
+  const out=(path,lines,more)=>{
+    const steps=path.length-1, dir=[];
+    for(let i=1;i<path.length;i++){const d=path[i][0]>path[i-1][0]?'a destra':path[i][0]<path[i-1][0]?'a sinistra':path[i][1]>path[i-1][1]?'in basso':'in alto';
+      if(dir.length&&dir[dir.length-1][1]===d)dir[dir.length-1][0]++;else dir.push([1,d])}
+    if(steps)lines.unshift(`Sposta ${hero.name} di ${steps} ${steps===1?'casella':'caselle'}: ${dir.map(d=>d.join(' ')).join(', poi ')}.`);
+    return{path,steps,lines,...more};
+  };
+  const hurt=hero.body<=2;
+  if(!acted&&armed){
+    const g=best(cells.flatMap(c=>live.filter(f=>hits(c.x,c.y,f)).map(f=>({...c,f}))));
+    // se è ferito colpisce solo chi è già a tiro, senza andare a cercarlo
+    if(g&&g.d<=left&&(!hurt||g.d===0))return out(walk(g),[`Attacca ${g.f.name}.${ranged?' Controlla sul tabellone la linea di vista.':''}`],{attack:g.f.key});
+    if(g&&!hurt){const p=walk(g);return out(p,[p.length>1?`Si avvicina a ${g.f.name}, che non è ancora a tiro.`:`Non riesce ad avvicinarsi a ${g.f.name}: resta dov'è.`],{})}
+  }
+  if(acted)return out([[my.x,my.y]],['Ha già agito: il turno finisce qui.'],{});
+  const lines=hurt?[`${hero.name} è ferito (${hero.body} punti Corpo): se hai una pozione, usala e segna i punti sulla scheda.`]:!armed?[`Niente ${w.ammo}: non può attaccare.`]:[];
+  if(!hurt&&!live.length){
+    // porte chiuse (dietro c'è il buio) e diramazioni non ancora viste
+    const goals=cells.flatMap(c=>{const g=[];
+      for(const [dx,dy] of STEP){const a=c.x+dx,b=c.y+dy; if(!inside(a,b)||isSeen(set,a,b))continue;
+        if(door(c.x,c.y,a,b))g.push({...c,door:true});else if(c.d&&zone(c.x,c.y)==='c'&&zone(a,b)==='c'&&!blocked(a,b,n))g.push({...c})}
+      return g});
+    const g=best(goals);
+    if(g){const p=walk(g), there=p.length-1===g.d;
+      lines.push(!there?(g.door?'Va verso la porta chiusa più vicina.':'Va a esplorare il corridoio.'):g.door?'Apri la porta: il Master scopre cosa c\'è dietro.':'Esplora il corridoio.');
+      return out(p,lines,{door:there&&!!g.door})}
+  }
+  const near=best(cells.filter(c=>mates.some(h=>Math.abs(h.x-c.x)+Math.abs(h.y-c.y)===1&&link(c.x,c.y,h.x,h.y))));
+  if(near&&near.d){lines.push('Raggiunge i compagni.');return out(walk(near),lines,{})}
+  lines.push(hurt||near?'Resta dov\'è.':'Non vede nemici né porte da aprire: resta dov\'è.');
+  return out([[my.x,my.y]],lines,{});
+}
+
+const moveDice=()=>(hero.worn.includes('corazzata')?1:2);
+const moveBonus=()=>(has('stivali')?1:0)-(hero.worn.includes('scudogr')?1:0);
+function showPanel(lines,buttons){
+  panel.replaceChildren(...lines.map(t=>el('p',t)),(()=>{const d=el('div');d.append(...buttons);return d})()); panel.hidden=false;
+}
+const cancel_=()=>bbtn('Annulla',()=>{stopPlan();cpuButtons();drawH()},'linkbtn');
+function propose(rolled){
+  const map=me.table?.map, my=map?.heroes.find(h=>h.pid===pid); if(!my)return;
+  plan={...think(map,my,turn.left,turn.acted),n:map.n,from:[my.x,my.y]}; drawH();
+  showPanel([rolled,...plan.lines].filter(Boolean),[bbtn('✔ Fatto, esegui',execute,'main'),cancel_(),
+    bbtn('Fine turno',()=>{turn=null;stopPlan();cpuButtons();drawH()},'linkbtn')]);
+}
+function execute(){
+  const map=me.table?.map, my=map?.heroes.find(h=>h.pid===pid), p=plan;
+  if(!me.ok||!me.conn?.open)return toast('Non sei collegato al tavolo.');
+  if(!p||!my||map.n!==p.n||my.x!==p.from[0]||my.y!==p.from[1]){turn=null;stopPlan();cpuButtons();return toast('La mappa è cambiata: rifai il turno.')}
+  if(p.steps){const [x,y]=p.path[p.path.length-1];sendMe({t:'move',x,y})}
+  if(p.attack){sendMe({t:'attack',key:p.attack,dice:stats().att});const a=item(hero.hand)?.ammo;if(a){hero[a]--;save()}}
+  turn.left-=p.steps; turn.acted=turn.acted||!!p.attack;
+  // davanti a una porta il turno resta aperto: dopo che il Master scopre, può proseguire
+  if(!(p.door&&turn.left>0))turn=null;
+  stopPlan(); cpuButtons(); drawH();
+}
+cgo.onclick=()=>{
+  const map=me.table?.map, my=map?.heroes.find(h=>h.pid===pid);
+  if(!me.ok||!my)return toast('La tua pedina non è ancora sulla mappa.');
+  if(me.table.battle&&me.table.battle.stage!=='done')return toast('Prima finite il combattimento in corso.');
+  if(hero.body<1)return toast(`${hero.name} non ha più punti Corpo.`);
+  mode='';
+  if(turn)return propose('');
+  const start=(sum,text)=>{turn={left:Math.max(0,sum+moveBonus()),acted:false};cpuButtons();propose(text+(moveBonus()?` (${moveBonus()>0?'+':'−'}1 = ${turn.left})`:''))};
+  const k=moveDice();
+  if(diceOn()){
+    const d=Array.from({length:k},()=>1+rnd(6)); if(has('lanterna'))d.forEach((v,i)=>{if(v===1)d[i]=1+rnd(6)});
+    diceSound(k); start(d.reduce((a,b)=>a+b,0),`Movimento: ${d.join(' + ')}${k>1?' = '+d.reduce((a,b)=>a+b,0):''}`);
+  }else{
+    const nums=Array.from({length:6*k-k+1},(_,i)=>bbtn(String(i+k),()=>start(i+k,`Movimento: ${i+k}`),'num'));
+    showPanel([`Tira ${k===1?'il dado':'i 2 dadi'} movimento e tocca il totale.`],[...nums,cancel_()]);
+  }
+};
+cpuButtons();
 function takeHit(b){
   if(!b?.mon||b.stage!=='done'||b.pid!==pid||!hero)return;
   try{if(localStorage.getItem('hq-danno')===b.id)return;localStorage.setItem('hq-danno',b.id)}catch{}
   if(b.dmg){hero.body=Math.max(0,hero.body-b.dmg);save();render()}
 }
-window.hqTable=t=>{takeHit(t.battle);drawH();if(t.battle&&t.battle.pid===pid)show(t.battle,'player');else if(current?.role==='player')show(null)};
+window.hqTable=t=>{takeHit(t.battle);if(!t.map||(plan&&t.map.n!==plan.n)){turn=null;stopPlan();cpuButtons()}drawH();if(t.battle&&t.battle.pid===pid)show(t.battle,'player');else if(current?.role==='player')show(null)};
 // il Master ritrova il duello in corso dopo una ricarica
 setTimeout(()=>{const b=game?.battle;if(b&&b.stage!=='done'&&adv.cur&&save_()?.battle===b.id)show(b,'master')},800);
 }
