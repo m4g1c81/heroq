@@ -231,6 +231,13 @@ dialog::backdrop{background:rgba(0,0,0,.85)}
 #hend{width:100%;margin:8px 0 0}#tend{margin:6px auto;display:block}
 #myturn{width:min(90vw,340px);border-radius:16px;border:3px solid #d9a93a;background:radial-gradient(120% 140% at 50% 0%,#6e1a14,#1c0b09);color:#ffe9b0;text-align:center;padding:22px;box-shadow:0 0 50px #d9a93a66}
 #myturn::backdrop{background:#000b}#myturn .big{font-size:3.4rem;margin:0}#myturn h3{font:700 2rem var(--serif);margin:4px 0 18px}#myturn .main{width:100%;font-size:1.4rem}
+#waitroom{width:min(92vw,400px);max-height:90dvh;overflow:auto;border-radius:16px;border:3px solid #d9a93a;background:radial-gradient(120% 100% at 50% 0%,#3d1712,#140a09);color:#ffe9b0;text-align:center;padding:18px}
+#waitroom::backdrop{background:#000c}#waitroom h3{font:700 1.7rem var(--serif);margin:0 0 4px}
+#waitroom ul{list-style:none;padding:0;margin:12px 0;display:flex;flex-direction:column;gap:8px;text-align:left}
+#waitroom li{display:flex;gap:12px;align-items:center;border:1px solid #d9a93a66;border-radius:12px;padding:6px 10px;background:#0006}
+#waitroom li.off{opacity:.5}#waitroom li img{margin:0;width:52px;height:52px;object-fit:cover;object-position:top;border-radius:50%;border:2px solid #d9a93a;flex:none}
+#waitroom li span{display:flex;flex-direction:column;margin-right:auto;text-align:left}#waitroom .wait{font-size:1.05rem;margin:10px 0 14px}#waitroom .main{width:100%}#waitroom .linkbtn{color:#ffe9b0;margin-top:8px}
+#troom[hidden]{display:none}#troom{margin:6px auto;display:block}
 #gear{position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:5;width:46px;height:46px;border-radius:50%;border:2px solid #8b8f94;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22%23e8e2d4%22%20fill-rule%3D%22evenodd%22%20d%3D%22M10%201h4l.6%203%201.7.7%202.6-1.700%202.800%202.800L20%208.400l.7%201.600%202.300.500v3.500l-2.300.600-.7%201.700%201.700%202.600-2.800%202.800-2.600-1.700-1.700.700-.6%202.800h-4l-.6-2.800-1.700-.7-2.600%201.700-2.800-2.800L4%2016.300l-.7-1.700L1%2014v-3.500l2.300-.5.7-1.6-1.700-2.600%202.800-2.800%202.600%201.700L9.4%204zM12%208a4%204%200%201%200%200%208%204%204%200%200%200%200-8z%22/%3E%3C/svg%3E") center/28px no-repeat,radial-gradient(#4a4f55,#17191c);box-shadow:0 3px 8px #000a;cursor:pointer}
 #home h1.logo{padding:0;margin:50px 0 0;line-height:0}
 .logo img{display:block;margin:0 auto;width:min(100%,720px);height:auto;max-height:24vh;object-fit:contain;filter:drop-shadow(0 8px 10px #000a)}
@@ -1177,7 +1184,7 @@ s.addEventListener('click',end);s.addEventListener('keydown',end);setTimeout(end
 
 <div id="toasts" role="status"></div>
 <script>
-window.hqVer='31/12 14:33'; window.hqMuted=0;
+window.hqVer='31/12 17:25'; window.hqMuted=0;
 // "Script error." senza riga: Safari non dice nulla su cosa sia (di solito non è codice dell'app): si conta e basta
 addEventListener('error',e=>{if(!e.message)return;if(!e.lineno&&/^Script error/i.test(e.message)){window.hqMuted++;return}let b=document.getElementById('oops');
   if(!b){b=document.createElement('p');b.id='oops';b.onclick=()=>b.remove();document.body.append(b)}
@@ -14651,7 +14658,7 @@ function fromPlayer(c,m){
   if(m.t==='ping')c.send({t:'pong'});
 }
 function table(){
-  return{t:'table',...window.hqExtra?.(),quest:game.quest,turn:game.turn,seq:game.seq||0,
+  return{t:'table',...window.hqExtra?.(),started:!!game.started,quest:game.quest,turn:game.turn,seq:game.seq||0,
     mroll:game.showRolls?game.mroll||'':'',
     monsters:game.showMon?field.filter(f=>f.hp>0).map(f=>({id:f.id,n:f.n})):[],
     party:Object.entries(game.party).map(([pid,h])=>({pid,cls:h.cls,name:h.name,player:h.player,body:h.body,mind:h.mind,on:online(pid)}))};
@@ -14666,6 +14673,20 @@ const turnOrder=()=>[...Object.keys(game.party).filter(id=>game.party[id].body>0
 function setTurn(v){game.turn=v;game.seq=(game.seq||0)+1;keepGame();drawHost();pushTables();window.hqTurnUI?.()}
 function nextTurn(){const o=turnOrder(), n=o[(o.indexOf(game.turn)+1)%o.length];if(n==='zargon')buzz();setTurn(n)}
 const turnName=()=>game.turn==='zargon'?'Zargon':game.party[game.turn]?.name||'';
+// sala d'attesa: chi è collegato ma non ha ancora un eroe
+const choosing=()=>Object.keys(host.conns).filter(id=>online(id)&&!game.party[id]).length;
+let startArm=0;
+function startAdventure(){
+  if(!game||!Object.keys(game.party).length)return;
+  const late=choosing();
+  if(late&&Date.now()>startArm){startArm=Date.now()+5000;return toast(`${late===1?'Un giocatore sta':late+' giocatori stanno'} ancora scegliendo: tocca di nuovo per iniziare lo stesso.`)}
+  startArm=0; game.started=game.quest||'—'; setTurn(turnOrder()[0]); buzz();
+}
+function zturnLobby(){
+  const n=Object.keys(game.party).length, late=choosing();
+  const b=btn('⚔ Inizia l\'avventura',startAdventure,'main'); b.id='startadv'; b.disabled=!n;
+  return[el('h3','Sala d\'attesa'),el('p',`${n} ${n===1?'eroe pronto':'eroi pronti'}${late?` · ${late} sta${late===1?'':'nno'} scegliendo`:''}. Premi quando ci siete tutti.`,{className:'note'}),b];
+}
 function dropHero(id){if(game.turn===id)nextTurn();delete game.party[id]}
 const drafts={}; // monete scritte ma non ancora date
 function drawHost(){
@@ -14677,9 +14698,9 @@ function drawHost(){
   $('#hstatus').textContent=host.err||(host.open?(n?`${n} ${n===1?'giocatore collegato':'giocatori collegati'}`:'Partita aperta: in attesa dei giocatori…'):'Collegamento in corso…');
   $('#showmon').checked=!!game.showMon; $('#showrolls').checked=!!game.showRolls;
   const turnBtn=(id,label)=>{const b=btn(label,()=>setTurn(game.turn===id?'':id),'sq turn');b.setAttribute('aria-pressed',game.turn===id);return b};
-  $('#zturn').replaceChildren(el('p',game.turn?`Turno di ${turnName()}`:'I turni non sono iniziati.',{className:'note'}),
+  $('#zturn').replaceChildren(...(!game.started?zturnLobby():[el('p',game.turn?`Turno di ${turnName()}`:'I turni non sono iniziati.',{className:'note'}),
     btn(game.turn?'Passa il turno ▸':'▶ Inizia i turni',nextTurn,'main'),turnBtn('zargon','Tocca a Zargon'),
-    ...(game.turn?[btn('Ferma i turni',()=>setTurn(''),'linkbtn')]:[]));
+    ...(game.turn?[btn('Ferma i turni',()=>setTurn(''),'linkbtn')]:[])]));
   const party=Object.entries(game.party);
   $('#party').replaceChildren(...(party.length?party.map(([pid,h])=>{
     const on=online(pid), card=el('article','',{className:'mate'+(on?'':' off')}), c=H[h.cls];
@@ -14701,7 +14722,7 @@ function drawHost(){
   if(typing)$(`[data-gold="${typing}"]`)?.focus();
 }
 $('#create').onclick=()=>{
-  game={code:newCode(),quest:$('#quest').value.trim(),turn:'',party:{},showMon:false,showRolls:false,mroll:''};
+  game={code:newCode(),quest:$('#quest').value.trim(),started:'',turn:'',party:{},showMon:false,showRolls:false,mroll:''};
   keepGame(); startHost(true);
 };
 let closing;
@@ -15115,7 +15136,10 @@ function enter(n,fresh){
   if(fresh||!adv.saves[n])adv.saves[n]={field:[]};
   adv.cur=n; adv.saves[n].when=Date.now();
   field=(adv.saves[n].field||[]).filter(f=>f&&beast(f.id)); keepField(); renderField(); keepAdv();
-  if(game){game.quest=QNAMES[n-1];game.mroll='';keepGame();pushTables()}
+  if(game){
+    // impresa nuova, diversa, o tavolo vuoto: si torna in sala d'attesa finché il Master non preme «Inizia»
+    if(fresh||game.started!==QNAMES[n-1]||!Object.keys(game.party).some(online)){game.started='';game.turn=''}
+    game.quest=QNAMES[n-1];game.mroll='';keepGame();drawHost();pushTables()}
   $('#quest').value=QNAMES[n-1];
   drawAdventure(); fromMap=false; labelBack(); go('madv'); drawDash(); zoomf=1; showMap(); hint('Tocca un mostro per la scheda, trascinalo per muoverlo');
 }
@@ -15541,6 +15565,7 @@ const commit=()=>{keepGame();pushTables();show(game.battle,'master')};
 window.hqFrom=(pid,msg)=>{
   if(!adv.cur||!save_())return;
   const b=game.battle, pos=heroesOn()[pid];
+  if((msg.t==='move'||msg.t==='attack')&&!game.started)return toPlayer(pid,{t:'msg',text:'L\'avventura non è ancora iniziata.'});
   if((msg.t==='move'||msg.t==='attack')&&game.turn&&game.turn!==pid)return toPlayer(pid,{t:'msg',text:'Non è il tuo turno.'});
   if(msg.t==='move'){
     const x=int(msg.x,25),y=int(msg.y,18);
@@ -15841,10 +15866,10 @@ function drawH(){
   const wait=waiting_(); if(wait)mode='';
   $('#hattack').disabled=!my||wait; $('#hmove').disabled=!my||wait; $('#hend').hidden=!myTurn();
   $('#hattack').setAttribute('aria-pressed',mode==='attack'); $('#hmove').setAttribute('aria-pressed',mode==='move');
-  info.textContent=wait?(me.table.turn==='zargon'?'Tocca a Zargon: aspetta il tuo turno.':'Aspetta il tuo turno.'):!set.size?'Il Master non ha ancora scoperto nulla.':!my?'La tua pedina non è ancora sulla mappa.':
+  info.textContent=notStarted()?'L\'avventura non è ancora iniziata.':wait?(me.table.turn==='zargon'?'Tocca a Zargon: aspetta il tuo turno.':'Aspetta il tuo turno.'):!set.size?'Il Master non ha ancora scoperto nulla.':!my?'La tua pedina non è ancora sulla mappa.':
     mode==='attack'?'Tocca il nemico lampeggiante che vuoi attaccare.':mode==='move'?'Tocca la casella dove vai.':'La tua pedina ha il bordo d\'oro.';
 }
-function openHmap(){if(!hero)return;mode='';go('hmap');drawH();
+function openHmap(){if(!hero)return;if(notStarted())return toast('La mappa si apre quando il Master inizia l\'avventura.');mode='';go('hmap');drawH();
   const my=me.table?.map?.heroes.find(h=>h.pid===pid); if(my)requestAnimationFrame(()=>{const s=$('#hscroll'),b=$('#hboard');s.scrollLeft=my.x/26*b.clientWidth-s.clientWidth/2})}
 openBtn.onclick=openHmap;
 $('#hback').onclick=()=>{render();go('sheet')};
@@ -16002,7 +16027,8 @@ setTimeout(()=>{const b=game?.battle;if(b&&b.stage!=='done'&&adv.cur&&save_()?.b
 
 /* ===== turni di gioco ===== */
 const myTurn=()=>!!(me.ok&&me.code&&me.table?.turn===pid);
-const waiting_=()=>!!(me.ok&&me.table?.turn&&me.table.turn!==pid);
+const notStarted=()=>!!(me.code&&me.ok&&me.table?.started===false);
+const waiting_=()=>notStarted()||!!(me.ok&&me.table?.turn&&me.table.turn!==pid);
 function endTurn(){if(myTurn()){sendMe({t:'endturn'});turnDlg.close()}}
 const turnDlg=el('dialog','',{id:'myturn'}); turnDlg.setAttribute('aria-label','Tocca a te');
 turnDlg.append(el('p','⚔',{className:'big'}),el('h3','Tocca a te!'),el('button','Gioca',{type:'button',className:'main',id:'play',onclick:()=>{
@@ -16015,7 +16041,7 @@ const turnKey=()=>`${me.code}:${me.table?.seq}`;
 const hend2=el('button','⏭ Fine turno',{type:'button',className:'main',id:'tend',hidden:true,onclick:()=>endTurn()}); $('#turnline').after(hend2);
 $('#hend').onclick=()=>{mode='';turn=null;stopPlan();cpuButtons();endTurn()};
 // Master: barra del turno sopra la mappa, e i nemici sconfitti recuperabili in caso di errore
-const mbar=el('div','',{id:'mturn'}), mnext=el('button','',{type:'button',className:'mnext',onclick:()=>nextTurn()}), mdead=el('button','',{type:'button',className:'mdead'});
+const mbar=el('div','',{id:'mturn'}), mnext=el('button','',{type:'button',className:'mnext',onclick:()=>game?.started?nextTurn():startAdventure()}), mdead=el('button','',{type:'button',className:'mdead'});
 mbar.append(mnext,mdead); $('.mapbox').append(mbar);
 const fallen=()=>adv.cur&&save_()?questFoes(adv.cur).filter(isDead):[];
 mdead.onclick=()=>{
@@ -16026,18 +16052,47 @@ mdead.onclick=()=>{
 };
 function drawMasterBar(){
   const n=fallen().length;
-  mnext.hidden=!game?.turn&&!(game&&Object.keys(game.party).length);
-  if(game){const t=game.turn?`Turno: ${turnName()} ▸`:'▶ Inizia i turni';if(mnext.textContent!==t)mnext.textContent=t}
+  mnext.hidden=!game;
+  if(game){const k=Object.keys(game.party).length, t=!game.started?`⚔ Inizia l'avventura (${k})`:game.turn?`Turno: ${turnName()} ▸`:'▶ Inizia i turni';if(mnext.textContent!==t)mnext.textContent=t;mnext.disabled=!game.started&&!k}
   mdead.hidden=!n; const d=`☠ ${n}`; if(mdead.textContent!==d){mdead.textContent=d;mdead.setAttribute('aria-label',`Nemici sconfitti: ${n}`)}
 }
+// sala d'attesa del giocatore
+const room=el('dialog','',{id:'waitroom'}), roomQuest=el('p','',{className:'note'}), roomList=el('ul');
+room.setAttribute('aria-label','Sala d\'attesa');
+room.append(el('h3','Sala d\'attesa'),roomQuest,roomList,el('p','⏳ In attesa che il Master inizi l\'avventura…',{className:'wait',role:'status'}),
+  el('button','Guarda la mia scheda',{type:'button',className:'main',id:'roomclose',onclick:()=>{roomHidden=true;room.close()}}),
+  el('button','Cambia eroe',{type:'button',className:'linkbtn',onclick:()=>changeHero()}));
+room.addEventListener('cancel',()=>roomHidden=true);
+const roomBtn=el('button','🛡 Sala d\'attesa',{type:'button',className:'main',id:'troom',hidden:true,onclick:()=>{roomHidden=false;window.hqTurnUI()}});
+$('#turnline').after(roomBtn); document.body.append(room);
+let roomHidden=false, wasWaiting=false;
+function drawRoom(){
+  const wait=notStarted()&&!!hero, onSheet=['#sheet','#hmap','#shop'].some(x=>$(x)&&!$(x).hidden);
+  roomBtn.hidden=!wait;
+  if(wait){
+    wasWaiting=true; $('#turnline').textContent='⏳ In attesa del Master';
+    if(!$('#hmap').hidden)go('sheet');
+    const party=(Array.isArray(me.table.party)?me.table.party:[]).filter(h=>H[h.cls]), key=JSON.stringify([me.table.quest,party.map(h=>[h.pid,h.cls,h.name,h.player,h.on])]);
+    roomQuest.textContent=me.table.quest?'Impresa: '+txt(me.table.quest,80):`Tavolo ${me.code}`;
+    if(roomList.dataset.key!==key){roomList.dataset.key=key;roomList.replaceChildren(...party.map(h=>{
+      const li=el('li','',{className:h.on?'':'off'}), who=el('span');
+      who.append(el('b',txt(h.name,32)+(h.pid===pid?' (tu)':'')),el('small',`${H[h.cls].n}${h.player?' · '+txt(h.player,24):''}${h.on?'':' · scollegato'}`));
+      li.append(el('img','',{src:H[h.cls].img,alt:''}),who); return li}))}
+    if(!roomHidden&&onSheet&&!room.open&&!document.querySelector('dialog[open]'))room.showModal();
+  }else{
+    if(room.open)room.close(); roomHidden=false;
+    if(wasWaiting&&me.ok&&me.table?.started){wasWaiting=false;toast('⚔ L\'avventura ha inizio!')}
+    else if(!me.code)wasWaiting=false;
+  }
+}
 window.hqTurnUI=()=>{
-  drawMasterBar();
+  drawMasterBar(); drawRoom();
   const mine=myTurn()&&!!hero; hend2.hidden=!mine;
   const playing=['#sheet','#hmap','#shop'].some(x=>$(x)&&!$(x).hidden);
   let done=''; try{done=localStorage.getItem('hq-giocato')||''}catch{}
   if(mine&&playing&&done!==turnKey()&&!document.querySelector('dialog[open]')){turnDlg.showModal();buzz()}
   else if(!mine&&turnDlg.open)turnDlg.close();
-  if(!scr.hidden&&scr.dataset.turn!==String(me.table?.turn)){scr.dataset.turn=String(me.table?.turn);drawH()}
+  const st=`${me.table?.started}:${me.table?.turn}`; if(!scr.hidden&&scr.dataset.turn!==st){scr.dataset.turn=st;drawH()}
 };
 }
 </script>
