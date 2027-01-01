@@ -1242,7 +1242,7 @@ s.addEventListener('click',end);s.addEventListener('keydown',end);setTimeout(end
 
 <div id="toasts" role="status"></div>
 <script>
-window.hqVer='02/01 00:20'; window.hqMuted=0;
+window.hqVer='02/01 00:30'; window.hqMuted=0;
 // "Script error." senza riga: Safari non dice nulla su cosa sia (di solito non è codice dell'app): si conta e basta
 addEventListener('error',e=>{if(!e.message)return;if(!e.lineno&&/^Script error/i.test(e.message)){window.hqMuted++;return}let b=document.getElementById('oops');
   if(!b){b=document.createElement('p');b.id='oops';b.onclick=()=>b.remove();document.body.append(b)}
@@ -15167,7 +15167,10 @@ mtest.onclick=()=>{
 };
 $('#views').after(mtest,mstate);
 const linked=clean((location.hash.match(/^#p=(\w+)/)||[])[1]||'');
-if(linked.length===5){me.code=linked;jset('hq-tavolo',linked);go('player')}
+// chi entra dal QR sceglie sempre il personaggio (quello di prima resta tra i salvati)
+if(linked.length===5){me.code=linked;jset('hq-tavolo',linked);
+  history.replaceState(null,'',location.pathname+location.search); // ricaricando non si rifà la scelta
+  if(hero)changeHero();else go('player')}
 if(game&&(typeof game.party!=='object'||!game.party))game.party={};
 for(const step of [()=>drawHost(),()=>{if(game)startHost(false)},()=>drawMe(),()=>{if(me.code)connect()}])
   try{step()}catch(e){reportError(e)}
