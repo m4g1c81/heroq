@@ -225,7 +225,10 @@ dialog::backdrop{background:rgba(0,0,0,.85)}
 #pwake{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:20;min-height:52px;border-radius:14px;border:2px solid #ffd83b;background:#7a1c16;color:#fff1d6;font:700 1.05rem var(--serif);box-shadow:0 0 24px #000c;cursor:pointer}
 #pvoldlg{width:min(92vw,320px);border-radius:12px;border:2px solid #8b8f94;background:#22161a;color:#f3e6c8;text-align:center}
 #pvoldlg::backdrop{background:#000a}#pvoldlg input{width:100%;height:44px;accent-color:#c9302c}#pvoldlg button{margin:6px 4px}
-#mturn{position:absolute;left:8px;bottom:8px;display:flex;gap:6px;z-index:4}
+#mturn{position:absolute;left:0;top:0;bottom:0;width:46px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;z-index:4}
+.mapbox.turns #mapscroll{left:52px}
+#mturn .mnext{writing-mode:vertical-rl;transform:rotate(180deg);width:46px;max-height:calc(100% - 60px);padding:14px 0;overflow:hidden;white-space:nowrap}
+#mturn .mdead{width:46px;padding:4px 0;font-size:.8rem}
 #mturn button{min-height:44px;padding:8px 14px;border-radius:22px;border:2px solid #d9a93a;background:#1b120def;color:#fff1d6;font:700 .95rem var(--serif);cursor:pointer}
 #mturn button[hidden],#hend[hidden],#tend[hidden]{display:none}
 #hend{width:100%;margin:8px 0 0}#tend{margin:6px auto;display:block}
@@ -257,9 +260,22 @@ dialog::backdrop{background:rgba(0,0,0,.85)}
 #askdlg .main,#potdlg .main{width:100%;margin:6px 0}
 .pot{display:flex;gap:10px;text-align:left;border-top:1px solid #6b4a1e;padding:8px 0}.pot img{width:84px;height:66px;object-fit:cover;border-radius:6px;background:#fff}.pot p{font-size:14px;margin:4px 0}
 #potmap{width:100%;margin-top:8px}
+#marklay{position:absolute;inset:0;z-index:3;pointer-events:none}#marklay.on{pointer-events:auto;cursor:crosshair;background:#ffd83b14}
+#marklay>*,#hlayer .trapmk,#hlayer .secmk{position:absolute;box-sizing:border-box;pointer-events:none}
+.trapmk{background:#c4201acc;border:2px solid #fff;border-radius:3px;color:#fff;display:grid;place-items:center;font:900 clamp(8px,1.6vw,18px)/1 sans-serif;z-index:1}
+#hlayer .trapmk{z-index:1}
+.secmk{z-index:2}.secmk::after{content:'S';position:absolute;display:grid;place-items:center;background:#1f6fd1;color:#fff;border:1px solid #fff;border-radius:3px;font:900 clamp(7px,1.2vw,13px)/1 sans-serif}
+.secmk.v::after{left:-18%;width:36%;top:4%;bottom:4%}.secmk.h::after{top:-18%;height:36%;left:4%;right:4%}
+.mapbox #mapscroll{top:var(--markh,0px)}
+#markbar{position:absolute;left:58px;right:8px;top:6px;z-index:6;background:#1b120df2;border:2px solid #d9a93a;border-radius:12px;padding:8px;color:#fff1d6;text-align:center}
+#markbar[hidden]{display:none}#markbar p{margin:0 0 6px}#markbar button{min-height:40px;margin:2px 4px;padding:6px 12px;border-radius:18px;border:2px solid #d9a93a;background:#2c1a12;color:#fff1d6;font:700 .9rem var(--serif);cursor:pointer}
+#markbar button[aria-pressed=true]{background:#d9a93a;color:#1b120d}
+#mturn .mtrap{width:46px;padding:6px 0;font-size:1.1rem}
+#overdlg{width:min(92vw,400px);border:3px solid #c4201a;border-radius:16px;background:#1a0806;color:#ffe9b0;text-align:center;padding:18px}#overdlg::backdrop{background:#000e}
+#overdlg .big{font-size:3.5rem;margin:0}#overdlg h3{font-size:1.6rem;margin:6px 0}#overdlg .main{width:100%;margin:10px 0 0}
 #actdlg{width:min(92vw,360px);border-radius:14px;border:3px solid #d9a93a;background:#22100d;color:#ffe9b0;text-align:center;padding:16px}#actdlg::backdrop{background:#000b}#actdlg .main{width:100%;margin:5px 0}#actdlg .linkbtn{color:#ffe9b0}
 #diary{list-style:none;padding:8px 10px;margin:0;text-align:left;border:1px solid var(--line);border-radius:10px;max-height:180px;overflow:auto;font-size:.95rem}
-#mlast{position:absolute;left:8px;bottom:60px;z-index:4;margin:0;padding:5px 12px;border-radius:14px;background:#1b120de6;color:#fff1d6;font-size:.85rem;max-width:70%;pointer-events:none}
+#mlast{position:absolute;left:60px;bottom:8px;z-index:4;margin:0;padding:5px 12px;border-radius:14px;background:#1b120de6;color:#fff1d6;font-size:.85rem;max-width:70%;pointer-events:none}
 #gear{position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:5;width:46px;height:46px;border-radius:50%;border:2px solid #8b8f94;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22%23e8e2d4%22%20fill-rule%3D%22evenodd%22%20d%3D%22M10%201h4l.6%203%201.7.7%202.6-1.700%202.800%202.800L20%208.400l.7%201.600%202.300.500v3.500l-2.300.600-.7%201.700%201.700%202.600-2.800%202.800-2.600-1.700-1.700.700-.6%202.800h-4l-.6-2.800-1.700-.7-2.600%201.700-2.800-2.800L4%2016.300l-.7-1.700L1%2014v-3.500l2.300-.5.7-1.6-1.700-2.600%202.800-2.800%202.600%201.700L9.4%204zM12%208a4%204%200%201%200%200%208%204%204%200%200%200%200-8z%22/%3E%3C/svg%3E") center/28px no-repeat,radial-gradient(#4a4f55,#17191c);box-shadow:0 3px 8px #000a;cursor:pointer}
 #home h1.logo{padding:0;margin:50px 0 0;line-height:0}
 .logo img{display:block;margin:0 auto;width:min(100%,720px);height:auto;max-height:24vh;object-fit:contain;filter:drop-shadow(0 8px 10px #000a)}
@@ -911,6 +927,26 @@ dialog#qrbig,dialog#scan{width:min(92vw,460px);max-height:94vh;text-align:center
 #hbar>button:not(.main){width:48px;border-radius:10px;border:1px solid #8a6a1d;background:#2a1812;color:#f1e4cc;font-size:1.5rem;cursor:pointer}
 #hbar [aria-pressed=true]{outline:3px solid #ffd83b}#hbar button:disabled{opacity:.45}
 #battle{width:min(900px,96vw);max-height:94vh;padding:12px;border:2px solid #d0a52c;border-radius:14px;background:#150c08;color:#f1e4cc;text-align:center;box-shadow:0 0 0 3px #120403,0 0 60px #ff7a1a66}
+#clash{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;outline:none;overflow:hidden;background:radial-gradient(circle,#5a1d0c 0,#120504 70%);color:#ffe9b0}
+#clash[open]{animation:cshake .45s .7s}#clash::backdrop{background:#000}
+.fighter{position:absolute;top:50%;width:44%;max-width:340px;translate:0 -50%;text-align:center}
+.fighter img{width:100%;aspect-ratio:1;object-fit:cover;object-position:top;border-radius:16px;border:4px solid #d9a93a;box-shadow:0 0 40px #ff6a2a88}
+.fighter b{display:block;margin-top:8px;font:700 1rem var(--serif);text-shadow:0 2px 6px #000}
+.fighter.atk{left:4%;animation:charge 1.5s cubic-bezier(.6,0,.9,.6) both}
+.fighter.def{right:4%;animation:brace 1.5s both}
+@keyframes charge{0%{transform:translateX(-140%) rotate(-10deg)}25%{transform:translateX(-12%)}34%{transform:translateX(-22%) rotate(-6deg)}47%{transform:translateX(16%) rotate(8deg) scale(1.12)}65%,100%{transform:none}}
+@keyframes brace{0%{transform:translateX(140%) rotate(10deg);filter:brightness(1)}25%,46%{transform:none;filter:brightness(1)}52%{transform:translateX(22%) rotate(14deg);filter:brightness(2.4) sepia(1) hue-rotate(-35deg) saturate(4)}75%,100%{transform:none;filter:brightness(1)}}
+@keyframes cshake{0%,100%{translate:0}20%{translate:-14px 8px}40%{translate:12px -10px}60%{translate:-9px -4px}80%{translate:6px 5px}}
+#clash .flash{position:absolute;inset:0;background:#fff3d0;opacity:0;pointer-events:none;animation:cflash .5s .7s}
+@keyframes cflash{0%,30%{opacity:.9}100%{opacity:0}}
+#clash .swords{position:absolute;left:50%;top:50%;translate:-50% -50%;font-size:min(34vw,180px);line-height:1;color:#ffe9b0;text-shadow:0 0 30px #ff7a1a,0 0 8px #000;animation:cswords .9s .7s both;pointer-events:none}
+@keyframes cswords{0%{opacity:0;transform:scale(3) rotate(-60deg)}45%{opacity:1;transform:scale(1) rotate(0)}100%{opacity:.95;transform:scale(1.08)}}
+#clash .spark{position:absolute;left:50%;top:50%;width:26px;height:4px;border-radius:2px;background:linear-gradient(90deg,#ff7a1a,#fff6c0);opacity:0;animation:cspark .8s .7s ease-out}
+@keyframes cspark{0%{opacity:1;transform:rotate(var(--a)) translateX(10px)}100%{opacity:0;transform:rotate(var(--a)) translateX(calc(var(--d) + 60px)) scaleX(.3)}}
+#battle .versus.hit img:last-of-type,#battle .duel.hit{animation:bhit .8s}
+@keyframes bhit{0%,100%{transform:none}15%,45%{transform:translateX(12px) rotate(5deg);filter:brightness(1.8) sepia(1) hue-rotate(-40deg) saturate(5)}30%,60%{transform:translateX(-10px) rotate(-4deg)}}
+#battle .versus.parry img:last-of-type,#battle .duel.parry{animation:bparry 1s}
+@keyframes bparry{30%{box-shadow:0 0 0 8px #cfe6ff,0 0 45px 14px #7fb8ff;filter:brightness(1.35);transform:scale(1.07)}}
 #battle::backdrop{background:#000d}
 #battle h3{margin:0 0 8px;color:#ffe2a0;font:700 1.4rem var(--serif);text-shadow:0 0 14px #ff8a2a99}
 #battle .duel{display:block;width:100%;max-height:52vh;object-fit:contain;border-radius:8px}
@@ -1206,7 +1242,7 @@ s.addEventListener('click',end);s.addEventListener('keydown',end);setTimeout(end
 
 <div id="toasts" role="status"></div>
 <script>
-window.hqVer='01/01 10:15'; window.hqMuted=0;
+window.hqVer='02/01 00:20'; window.hqMuted=0;
 // "Script error." senza riga: Safari non dice nulla su cosa sia (di solito non è codice dell'app): si conta e basta
 addEventListener('error',e=>{if(!e.message)return;if(!e.lineno&&/^Script error/i.test(e.message)){window.hqMuted++;return}let b=document.getElementById('oops');
   if(!b){b=document.createElement('p');b.id='oops';b.onclick=()=>b.remove();document.body.append(b)}
@@ -14705,7 +14741,7 @@ function fromPlayer(c,m){
   if(m.t==='ping')c.send({t:'pong'});
 }
 function table(){
-  return{t:'table',...window.hqExtra?.(),act:game.act||null,card:game.card||null,boost:game.boost||{},started:!!game.started,quest:game.quest,turn:game.turn,seq:game.seq||0,
+  return{t:'table',...window.hqExtra?.(),act:game.act||null,searched:game.searched||{},card:game.card||null,over:game.over||null,boost:game.boost||{},started:!!game.started,quest:game.quest,turn:game.turn,seq:game.seq||0,
     mroll:game.showRolls?game.mroll||'':'',
     monsters:game.showMon?field.filter(f=>f.hp>0).map(f=>({id:f.id,n:f.n})):[],
     party:Object.entries(game.party).map(([pid,h])=>({pid,cls:h.cls,name:h.name,player:h.player,body:h.body,mind:h.mind,on:online(pid)}))};
@@ -14729,7 +14765,7 @@ function startAdventure(){
   if(!game||!Object.keys(game.party).length)return;
   const late=choosing();
   if(late&&Date.now()>startArm){startArm=Date.now()+5000;return toast(`${late===1?'Un giocatore sta':late+' giocatori stanno'} ancora scegliendo: tocca di nuovo per iniziare lo stesso.`)}
-  startArm=0; game.started=game.quest||'—'; setTurn(turnOrder()[0]); buzz();
+  startArm=0; game.over=null; game.started=game.quest||'—'; setTurn(turnOrder()[0]); buzz();
 }
 function zturnLobby(){
   const n=Object.keys(game.party).length, late=choosing();
@@ -15196,7 +15232,7 @@ function enter(n,fresh){
   field=(adv.saves[n].field||[]).filter(f=>f&&beast(f.id)); keepField(); renderField(); keepAdv();
   if(game){
     // impresa nuova, diversa, o tavolo vuoto: si torna in sala d'attesa finché il Master non preme «Inizia»
-    if(fresh){game.searched={};game.log=[];game.deck=null;game.card=null;game.ask=null;game.boost={}}
+    if(fresh){game.searched={};game.log=[];game.deck=null;game.card=null;game.ask=null;game.look=null;game.defuse=null;game.boost={}}
     if(fresh||game.started!==QNAMES[n-1]||!Object.keys(game.party).some(online)){game.started='';game.turn=''}
     game.quest=QNAMES[n-1];game.mroll='';keepGame();drawHost();pushTables()}
   $('#quest').value=QNAMES[n-1];
@@ -15241,18 +15277,25 @@ const [QMON,SPECIAL]=[[[[6,1,"zombi"],[9,1,"scheletro"],[2,2,"scheletro"],[3,2,"
 let zoomf=1, fromMap=false, hintTimer;
 function hint(t){const h=$('#mhintbar');h.textContent=t;h.hidden=false;clearTimeout(hintTimer);hintTimer=setTimeout(()=>h.hidden=true,3500)}
 function cellStyle(e,x,y){e.style.left=(G.x+x*G.w)*100+'%';e.style.top=(G.y+y*G.h)*100+'%';e.style.width=G.w*100+'%';e.style.height=G.h*100+'%'}
-// i mostri stampati sulla mappa dell'impresa, con nome e numero
+const FNAMES={goblin:['il ','Grik Snaga Zikk Muzgo Ratto Nib Grotz Skiv Lurk Pizzo Zagnik Rukko Fizz Moccio Krik Gnarl Sbirro Vik Tozzo Zanna Brik Nasolungo Sgraffio Uggo'],orco:["l'",'Grumsh Urzog Bolgar Mogrub Ghazk Zogar Durbuz Krugg Morzan Ugluk Shagrat Brakk Rognar Gorbad Lugdush Mauhur Narzug Olgoth Skarsnik Torzuk Varguz Yazgash Borkul Hrothgar'],scheletro:['lo ','Ossian Teschio Clacco Mortimer Ulrico Rattle Calcagno Orbo Sepolcro Anselmo Ghigno Ser_Costola Arcibaldo Midollo Tarlo Ezechiele Fosco Vertebra Baldo Cenere Ruggine Aldemaro Scricchio Gerbert'],zombi:['lo ','Marcio Gorgo Putrido Bartolo Ammuffito Lamento Barnaba Fango Rantolo Osvaldo Brandello Miasma Torquato Verme Ciondolo Muffa Egisto Lurido Pallido Gaspare'],abominio:["l'",'Vorgoth Malghar Xulub Skarn Ghorrum Ulthak Baalzor Krathos Mordrax Nurgash Throgg Vashnak Zhorr Drommog Khazrak Molgor'],mummia:['la ','Nefra Sekhet Ankhara Meritra Khemet Tauret Nebet Isira Hathra Sobeka Amunet Kiya'],guerriero:['il ','Malakar Vorlag Drazhar Kaelthos Morgrim Varkhan Azrath Gorlen Sarvok Uldred Zarkan Nethor'],gargoyle:['il ','Granito Karrax Pietranera Vhorn Basalto Skreel Ossidiana Grimwald']};
+// nome proprio del mostro: sempre lo stesso per la stessa impresa, il tipo non cambia
+function properName(kind,i,type,off=0){
+  const [art,list]=FNAMES[kind]||['',''], l=list.split(' '), n=(l[(i+off)%l.length]||'').replace('_',' ');
+  return n?`${n}${i>=l.length?' II':''} ${art}${type}`:type;
+}
+// i mostri stampati sulla mappa dell'impresa, con nome proprio e tipo
 function questFoes(n){
   const count={};
   return [...(QMON[n-1]||[]).map(([x,y,kind])=>{
     const key=`${x},${y}`, extra=SPECIAL[`${n}:${key}`]||{}, base=beast(kind);
     const m={...base,...extra,kind,key,x,y};
-    if(extra.name)m.title=extra.name;else{count[kind]=(count[kind]||0)+1;m.title=`${base.name} ${count[kind]}`}
+    if(extra.name)m.title=extra.name;else{m.title=properName(kind,(count[kind]=(count[kind]||0)+1)-1,base.name,n*5)}
     return m}),...extraFoes(n)];
 }
 const hpOf=m=>{const s=adv.saves[adv.cur];s.hp=s.hp||{};return Number.isFinite(s.hp[m.key])?s.hp[m.key]:m.body};
 function drawFoes(){
   if(!adv.saves[adv.cur])return;
+  window.hqMarks?.();
   const foes=questFoes(adv.cur), notes=prepOf(adv.cur).notes;
   $('#layer').replaceChildren(...noteMarks(foes),...foes.filter(m=>!isDead(m)).map(m=>{
     const hp=hpOf(m), dead=m.body!==null&&hp<1;
@@ -15501,7 +15544,7 @@ const extras=n=>(adv.saves[n]?.extra||[]).filter(w=>beast(w.kind));
 function extraFoes(n){
   const count={};
   return extras(n).map(w=>{const base=beast(w.kind); count[w.kind]=(count[w.kind]||0)+1;
-    return{...base,kind:w.kind,key:w.key,x:w.x,y:w.y,wander:true,title:`${base.name} errante${count[w.kind]>1?' '+count[w.kind]:''}`}});
+    return{...base,kind:w.kind,key:w.key,x:w.x,y:w.y,wander:true,title:properName(w.kind,FNAMES[w.kind]?.[1].split(' ').length-count[w.kind],base.name)+' errante'}});
 }
 // l'icona della pedina si prende da una mappa dove quel mostro è stampato
 function kindIcon(kind){
@@ -15607,7 +15650,9 @@ function mapState(){
   const s=adv.cur&&save_(); if(!s)return null;
   const set=seenSet(), heroes=heroesOn();
   return{n:adv.cur,seen:[...set],
-    foes:questFoes(adv.cur).filter(m=>!isDead(m)).map(m=>({m,p:posOf(m)})).filter(o=>isSeen(set,...o.p)).map(({m,p})=>({key:m.key,kind:m.kind,name:nameFoe(m),x:p[0],y:p[1],dead:isDead(m),wander:!!m.wander})),
+    traps:(s.traps||[]).filter(t=>isSeen(set,...t)),
+    secrets:(s.secrets||[]).filter(([k,x,y])=>isSeen(set,x,y)||isSeen(set,k==='h'?x:x-1,k==='h'?y-1:y)),
+    foes:questFoes(adv.cur).filter(m=>!isDead(m)).map(m=>({m,p:posOf(m)})).filter(o=>isSeen(set,...o.p)).map(({m,p})=>({key:m.key,kind:m.kind,name:nameFoe(m),x:p[0],y:p[1],dead:isDead(m),wander:!!m.wander,att:m.att,def:m.def,hp:hpOf(m),move:m.move})),
     heroes:party().filter(([pid])=>heroes[pid]).map(([pid,h])=>({pid,cls:h.cls,name:h.name,x:heroes[pid][0],y:heroes[pid][1]}))};
 }
 window.hqExtra=()=>{const map=mapState(), b=game?.battle;return{map,battle:b&&map&&save_().battle===b.id?b:null}};
@@ -15635,6 +15680,12 @@ window.hqFrom=(pid,msg)=>{
     if(!a||!ACTS[msg.kind]||!pos)return;
     const no=a.acted?'Hai già fatto la tua azione in questo turno.':refusal(pid,msg.kind,pos);
     if(no)return toPlayer(pid,{t:'msg',text:no});
+    if(msg.kind==='disarma'&&trapBy(pos,msg.key)){
+      if(!canDefuse(game.party[pid]?.cls,(game.party[pid]?.gear||[]).includes('Borsa degli Attrezzi')))return toPlayer(pid,{t:'msg',text:'Solo il Nano, o chi ha la Borsa degli Attrezzi, può disarmare.'});
+      game.defuse={pid,key:trapBy(pos,msg.key).join()};
+    }
+    if(msg.kind==='trappole'||msg.kind==='segrete'){game.look={pid,kind:msg.kind};markKind=null}
+    if(msg.kind==='trappole'||msg.kind==='segrete')(game.searched=game.searched||{})[`${adv.cur}:${msg.kind}:${roomOf(...pos)}`]=1;
     if(msg.kind==='tesori'){(game.searched=game.searched||{})[searchKey(pid,pos)]=1;game.ask={pid};toPlayer(pid,{t:'msg',text:'controllo se qui c\'è un tesoro speciale…'})}
     spend(a,msg.kind); diaryAdd(`${me_} ${ACTS[msg.kind].log}`,true); commitTurn();
   }else if(msg.t==='move'){
@@ -15763,7 +15814,36 @@ function drawMon(){
   dlg.replaceChildren(el('h3',`${b.fname} attacca ${b.hname}`),art(b),...rows,...foot);
   keepSpinning(); setTimeout(autoRoll);
 }
-function keepSpinning(){dlg.querySelectorAll('[data-spin]').forEach(box=>{const t=setInterval(()=>{if(!box.isConnected||!spinning[box.dataset.spin])return clearInterval(t);
+/* ----- lo scontro animato ----- */
+const clashDlg=el('dialog','',{id:'clash'}); clashDlg.setAttribute('aria-label','Scontro'); document.body.append(clashDlg);
+const clashed=new Set(), calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+let clashEnd=0;
+clashDlg.onclick=()=>{clearTimeout(clashEnd);clashDlg.close()};
+// colpo di ferro: due note metalliche e un tonfo
+function clang(hit){
+  const AC=window.AudioContext||window.webkitAudioContext; if(!sound||!AC)return;
+  try{actx=actx||new AC();actx.resume();const t=actx.currentTime+.02;
+    if(hit){clack(t,3100,1.6,.18);clack(t+.01,4700,1,.25);clack(t,180,2,.22)}else{clack(t,2300,1.4,.3);clack(t+.05,5200,.8,.2)}
+  }catch{}
+}
+function clash(b){
+  if(clashed.has(b.id))return; clashed.add(b.id); if(calm())return;
+  const m=beast(b.kind), pair=[{img:H[b.cls].img,n:b.hname},{img:m.thumb,n:b.fname}]; if(b.mon)pair.reverse();
+  const side=(p,c)=>{const d=el('div','',{className:'fighter '+c});d.append(el('img','',{src:p.img,alt:p.n}),el('b',p.n));return d};
+  clashDlg.replaceChildren(side(pair[0],'atk'),side(pair[1],'def'),el('i','',{className:'flash'}),el('span','⚔',{className:'swords'}),
+    ...Array.from({length:18},(_,i)=>{const p=el('i','',{className:'spark'});p.style.setProperty('--a',i*20+Math.random()*14+'deg');p.style.setProperty('--d',60+Math.random()*120+'px');return p}));
+  if(clashDlg.open)clashDlg.close(); clashDlg.showModal(); clashDlg.blur();
+  setTimeout(()=>{if(clashDlg.open){clang(true);buzz()}},700);
+  clearTimeout(clashEnd); clashEnd=setTimeout(()=>clashDlg.close(),2300);
+}
+// al risultato: chi si difende trema se è ferito, oppure brilla lo scudo
+const struck=new Set();
+function impact(){
+  const b=current?.b; if(!b||b.stage!=='done'||spinning[b.id+'a']||spinning[b.id+'d']||struck.has(b.id))return;
+  struck.add(b.id); const box=dlg.querySelector('.versus,.duel'); if(!box)return;
+  box.classList.add(b.dmg?'hit':'parry'); clang(!!b.dmg);
+}
+function keepSpinning(){impact();dlg.querySelectorAll('[data-spin]').forEach(box=>{const t=setInterval(()=>{if(!box.isConnected||!spinning[box.dataset.spin])return clearInterval(t);
     box.querySelectorAll('img').forEach(i=>i.src=ICON[FACES[rnd(6)]][0])},110)})}
 const cancelBattle=()=>{delete save_().battle;game.battle=null;keepAdv();keepGame();pushTables();dlg.close()};
 function monResolve(){
@@ -15814,13 +15894,14 @@ function draw(){
   keepSpinning(); setTimeout(autoRoll);
 }
 function show(b,role){
-  if(!b){current=null;if(dlg.open)dlg.close();return}
+  if(!b){current=null;if(clashDlg.open)clashDlg.close();if(dlg.open)dlg.close();return}
   if(b.id===closed)return;
   // un duello già finito quando si ricarica la pagina non riappare
   if(b.stage==='done'&&(!current||current.b.id!==b.id))return;
   const same=current&&current.b.id===b.id&&current.b.stage===b.stage&&dlg.open;
   current={b:{...b},role}; if(same)return;
   draw(); if(!dlg.open)dlg.showModal(); dlg.scrollTop=0;
+  if(b.stage==='roll')clash(b);
 }
 
 /* ----- controlli sulla mappa del Master ----- */
@@ -15966,6 +16047,8 @@ function drawH(){
       if(ok){mode='';sendMe({t:'attack',key:f.key,dice:stats().att});if(item(hero.hand)?.ammo){hero[item(hero.hand).ammo]--;save()}drawH()}else toast(f.name+(f.dead?' è sconfitto':''))}});
     at(t,f.x,f.y); t.style.backgroundImage=`url(${iconFor(map.n,f)})`; t.setAttribute('aria-label',f.name); t.dataset.k=f.key; list.push(t);
   }
+  for(const [x,y] of map.traps||[]){const d=el('span','⚠',{className:'trapmk'});at(d,x,y);d.setAttribute('aria-label','Trappola');list.push(d)}
+  for(const [k,x,y] of map.secrets||[]){const d=el('span','',{className:'secmk '+k});at(d,x,y);d.setAttribute('aria-label','Porta segreta');list.push(d)}
   for(const h of map.heroes){
     const t=el('span','',{className:'htok me'+(h.pid===pid?' mine':'')}); at(t,h.x,h.y); if(H[h.cls])t.style.backgroundImage=`url(${H[h.cls].img})`; t.title=h.name; list.push(t);
   }
@@ -16023,7 +16106,7 @@ function refusal(pid,kind,pos){
 // caselle raggiungibili con i passi rimasti: si passa tra i compagni, non tra i mostri né attraverso i muri
 function reach(map,pid,steps){
   const out=new Map(), my=map?.heroes.find(h=>h.pid===pid); if(!my||steps<1)return out;
-  const n=map.n, set=new Set(map.seen), doors=new Set((OBJ[n]?.d||[]).map(d=>d.join()));
+  const n=map.n, set=new Set(map.seen), doors=new Set([...(OBJ[n]?.d||[]),...(map.secrets||[])].map(d=>d.join()));
   const door=(ax,ay,bx,by)=>doors.has(ax===bx?`h,${ax},${Math.max(ay,by)}`:`v,${Math.max(ax,bx)},${ay}`);
   const dist=new Map([[my.x+','+my.y,0]]), q=[[my.x,my.y]];
   for(let i=0;i<q.length;i++){const [x,y]=q[i], d=dist.get(x+','+y); if(d>=steps)continue;
@@ -16076,24 +16159,38 @@ function cpuButtons(){
 }
 ctog.onclick=()=>{cpu=!cpu;turn=null;stopPlan();try{localStorage.setItem('hq-cpu',cpu?'1':'0')}catch{}cpuButtons();drawH()};
 
-// cosa fa la CPU con i passi che ha: restituisce percorso, attacco e frasi per il giocatore
+const canDefuse=(cls,kit)=>cls==='nano'||!!kit;
+const trapBy=(pos,key)=>{const l=(save_()?.traps||[]).filter(([x,y])=>Math.abs(x-pos[0])+Math.abs(y-pos[1])===1);return l.find(t=>t.join()===key)||l[0]};
+// ----- il cervello della CPU: pesa probabilità dei dadi, pericolo, ricerche e pozioni -----
+const binom=(n,p)=>{const r=[1];for(let i=0;i<n;i++){r.push(0);for(let k=r.length-1;k>0;k--)r[k]=r[k]*(1-p)+r[k-1]*p;r[0]*=1-p}return r};
+// danni possibili: teschi (1 su 2) meno scudi (neri 1 su 6, bianchi 1 su 3), fino ai punti Corpo
+function odds(att,def,hp,ps){
+  const A=binom(att,.5), D=binom(def,ps); let mean=0,kill=0;
+  A.forEach((pa,i)=>D.forEach((pd,j)=>{const d=Math.min(hp,Math.max(0,i-j));mean+=pa*pd*d;if(d>=hp)kill+=pa*pd}));
+  return{mean,kill};
+}
+const PRUDENZA={barbaro:.5,nano:.7,elfo:1,mago:2};
+const UNDEAD_=['scheletro','zombi','mummia'];
 function think(map,my,left,acted){
-  const n=map.n, set=new Set(map.seen), doors=new Set((OBJ[n]?.d||[]).map(d=>d.join()));
+  const n=map.n, set=new Set(map.seen), doors=new Set([...(OBJ[n]?.d||[]),...(map.secrets||[])].map(d=>d.join()));
   const K=(x,y)=>x+','+y, STEP=[[1,0],[-1,0],[0,1],[0,-1]];
   const door=(ax,ay,bx,by)=>doors.has(ax===bx?`h,${ax},${Math.max(ay,by)}`:`v,${Math.max(ax,bx)},${ay}`);
   const link=(ax,ay,bx,by)=>inside(bx,by)&&inside(ax,ay)&&(zone(ax,ay)===zone(bx,by)||door(ax,ay,bx,by));
   const live=map.foes.filter(f=>!f.dead), foeOn=(x,y)=>live.some(f=>f.x===x&&f.y===y);
   const mates=map.heroes.filter(h=>h.pid!==pid);
-  const pass=(x,y)=>isSeen(set,x,y)&&!blocked(x,y,n)&&!foeOn(x,y);
+  const traps=map.traps||[], trapOn=(x,y)=>traps.some(t=>t[0]===x&&t[1]===y);
+  const pass=(x,y)=>isSeen(set,x,y)&&!blocked(x,y,n)&&!foeOn(x,y)&&!trapOn(x,y);
   const free=(x,y)=>pass(x,y)&&!mates.some(h=>h.x===x&&h.y===y);
-  // distanze a piedi da dove si trova
-  const prev=new Map([[K(my.x,my.y),null]]), dist=new Map([[K(my.x,my.y),0]]), queue=[[my.x,my.y]];
-  for(let i=0;i<queue.length;i++){const [x,y]=queue[i];
-    for(const [dx,dy] of STEP){const a=x+dx,b=y+dy,k=K(a,b); if(dist.has(k)||!link(x,y,a,b)||!pass(a,b))continue;
-      dist.set(k,dist.get(K(x,y))+1); prev.set(k,[x,y]); queue.push([a,b])}}
+  const flood=(sx,sy,ok,max=999)=>{
+    const prev=new Map([[K(sx,sy),null]]), dist=new Map([[K(sx,sy),0]]), q=[[sx,sy]];
+    for(let i=0;i<q.length;i++){const [x,y]=q[i], d=dist.get(K(x,y)); if(d>=max)continue;
+      for(const [dx,dy] of STEP){const a=x+dx,b=y+dy,k=K(a,b); if(dist.has(k)||!link(x,y,a,b)||!ok(a,b))continue;
+        dist.set(k,d+1); prev.set(k,[x,y]); q.push([a,b])}}
+    return{prev,dist};
+  };
+  const {prev,dist}=flood(my.x,my.y,pass);
   const route=c=>{const p=[];for(let q=c;q;q=prev.get(K(...q)))p.unshift(q);return p};
   const w=item(hero.hand), ranged=!!w?.ammo, armed=!ranged||(hero[w.ammo]||0)>0;
-  // con arco e balestra serve la linea di vista: stessa stanza, o corridoio in linea retta
   const sight=(x,y,f)=>{
     if(roomOf(x,y)>=0||roomOf(f.x,f.y)>=0)return zone(x,y)===zone(f.x,f.y);
     if(x!==f.x&&y!==f.y)return false;
@@ -16107,41 +16204,106 @@ function think(map,my,left,acted){
     if(dx+dy===1)return link(x,y,f.x,f.y);
     return DIAG.includes(hero.hand)&&dx===1&&dy===1&&((link(x,y,f.x,y)&&link(f.x,y,f.x,f.y))||(link(x,y,x,f.y)&&link(x,f.y,f.x,f.y)));
   };
-  const best=goals=>goals.sort((a,b)=>a.d-b.d)[0];
+  const max=H[hero.cls]?.body||hero.body, me_=stats(), a=myAct(), boost=me.table?.boost?.[pid]||{};
+  const bag=[...potions()], use=[], why=[], take=k=>{const i=bag.indexOf(k);if(i<0)return false;bag.splice(i,1);use.push({k});return true};
+  let body=hero.body;
+  // 1. curarsi
+  if(body<max&&(body<=2||body<=max-3)&&take('risanante')){why.push(`Ha solo ${body} punti Corpo su ${max}: prima beve la Pozione risanante.`);body=Math.min(max,body+3)}
+  const hurt=body<=2, prud=(PRUDENZA[hero.cls]||1)*(hurt?3:1);
+  // 2. pericolo: quali nemici possono raggiungere una casella nel turno di Zargon, e con quale danno atteso
+  const areas=live.map(f=>({f,d:flood(f.x,f.y,(x,y)=>isSeen(set,x,y)&&!blocked(x,y,n),f.move||8).dist,dmg:odds(f.att||2,me_.def+(boost.def?2:0),body,1/3).mean}));
+  const threats=(x,y)=>areas.filter(o=>STEP.some(([dx,dy])=>{const d=o.d.get(K(x+dx,y+dy));return d!==undefined&&d<=(o.f.move||8)&&link(x+dx,y+dy,x,y)}));
+  const danger=(x,y,skip,p=0)=>Math.min(6,threats(x,y).reduce((t,o)=>t+o.dmg*(o.f===skip?1-p:1),0));
   const cells=[...dist].map(([k,d])=>{const [x,y]=k.split(',').map(Number);return{x,y,d}}).filter(c=>free(c.x,c.y));
-  // percorre il più possibile la strada verso una meta, senza fermarsi su un compagno
+  const best=goals=>goals.sort((p,q)=>p.d-q.d)[0];
   const walk=goal=>{const p=route([goal.x,goal.y]);let i=Math.min(left,p.length-1);while(i>0&&!free(...p[i]))i--;return p.slice(0,i+1)};
-  const out=(path,lines,more)=>{
-    const steps=path.length-1, dir=[];
+  const out=(path,line,more={})=>{
+    const steps=path.length-1, dir=[], lines=[];
     for(let i=1;i<path.length;i++){const d=path[i][0]>path[i-1][0]?'a destra':path[i][0]<path[i-1][0]?'a sinistra':path[i][1]>path[i-1][1]?'in basso':'in alto';
       if(dir.length&&dir[dir.length-1][1]===d)dir[dir.length-1][0]++;else dir.push([1,d])}
-    if(steps)lines.unshift(`Sposta ${hero.name} di ${steps} ${steps===1?'casella':'caselle'}: ${dir.map(d=>d.join(' ')).join(', poi ')}.`);
-    return{path,steps,lines,...more};
+    if(steps)lines.push(`Sposta ${hero.name} di ${steps} ${steps===1?'casella':'caselle'}: ${dir.map(d=>d.join(' ')).join(', poi ')}.`);
+    lines.push(line,...(why.length?['💭 '+why.join(' ')]:[]));
+    const end=path[path.length-1];
+    // pozione del recupero: se resterà sotto tiro
+    if(!boost.def&&body<=3&&danger(...end)>=.8&&take('recupero'))lines.push('Beve la Pozione del recupero: resterà a portata dei nemici.');
+    return{path,steps,lines,use,...more,end:!steps&&!more.attack&&!more.action&&!more.door&&!more.holy};
   };
-  const hurt=hero.body<=2;
+  const here=[my.x,my.y], stay=[here];
+  const pct=v=>Math.round(v*100)+'%';
+  // 3. l'attacco migliore
   if(!acted&&armed){
-    const g=best(cells.flatMap(c=>live.filter(f=>hits(c.x,c.y,f)).map(f=>({...c,f}))));
-    // se è ferito colpisce solo chi è già a tiro, senza andare a cercarlo
-    if(g&&g.d<=left&&(!hurt||g.d===0))return out(walk(g),[`Attacca ${g.f.name}.${ranged?' Controlla sul tabellone la linea di vista.':''}`],{attack:g.f.key});
-    if(g&&!hurt){const p=walk(g);return out(p,[p.length>1?`Si avvicina a ${g.f.name}, che non è ancora a tiro.`:`Non riesce ad avvicinarsi a ${g.f.name}: resta dov'è.`],{})}
+    const dice=me_.att+(boost.att?2:0);
+    const plans=cells.filter(c=>c.d<=left).flatMap(c=>live.filter(f=>hits(c.x,c.y,f)).map(f=>{
+      const o=odds(dice,f.def||2,f.hp||1,1/6), dg=danger(c.x,c.y,f,o.kill);
+      return{...c,f,o,dg,score:3+(8*o.kill+3*o.mean)*(f.att||2)/2-prud*dg*2-c.d*.05}}));
+    const g=plans.sort((p,q)=>q.score-p.score)[0];
+    // acqua benedetta: contro il nonmorto più duro, se i dadi da soli rischiano di non bastare
+    const holy=a&&bag.includes('acqua')&&live.filter(f=>UNDEAD_.includes(f.kind)&&(f.def||0)>=3).sort((p,q)=>q.def-p.def)[0];
+    if(holy&&(!g||g.f.key===holy.key||g.o.kill<.4)&&(!g||g.o.kill<.5)){take('acqua');use[use.length-1].key=holy.key;
+      why.push(`${holy.name} ha difesa ${holy.def}: con i dadi è difficile, l'Acqua benedetta lo elimina di sicuro.`);
+      return out(stay,`Usa l'Acqua benedetta su ${holy.name}.`,{holy:true})}
+    // ferito: non va a cercare un nemico che difficilmente abbatte
+    if(g&&(!hurt||g.d===0||g.o.kill>=.5)){
+      // colpisce e poi si ritira: se è già a tiro, prima attacca e dopo si sposta
+      if(g.o.kill<.6&&!boost.att&&take('rinforzante'))why.push('Beve la Pozione rinforzante: due dadi in più.');
+      const two=a&&!a.extra&&(g.f.hp>1||live.some(f=>f!==g.f&&hits(g.x,g.y,f)))&&take('infuso');
+      if(two)why.push('Beve l\'Infuso eroico: attaccherà due volte.');
+      const o=use.some(u=>u.k==='rinforzante')?odds(dice+2,g.f.def||2,g.f.hp||1,1/6):g.o;
+      const others=plans.filter(p=>p.f!==g.f).length;
+      why.push(`Sceglie ${g.f.name}: ${pct(o.kill)} di abbatterlo con ${dice+(o===g.o?0:2)} dadi contro ${g.f.def||2} di difesa${others?', è il bersaglio più conveniente':''}.`);
+      return out(walk(g),`⚔ Attacca ${g.f.name}.${ranged?' Controlla sul tabellone la linea di vista.':''}`,{attack:g.f.key});
+    }
   }
-  if(acted&&left<1)return out([[my.x,my.y]],['Ha già agito e mosso: il turno finisce qui.'],{});
-  const lines=hurt?[`${hero.name} è ferito (${hero.body} punti Corpo): se hai una pozione, usala e segna i punti sulla scheda.`]:!armed?[`Niente ${w.ammo}: non può attaccare.`]:[];
-  if(!hurt&&!live.length){
-    // porte chiuse (dietro c'è il buio) e diramazioni non ancora viste
-    const goals=cells.flatMap(c=>{const g=[];
-      for(const [dx,dy] of STEP){const a=c.x+dx,b=c.y+dy; if(!inside(a,b)||isSeen(set,a,b))continue;
-        if(door(c.x,c.y,a,b))g.push({...c,door:true});else if(c.d&&zone(c.x,c.y)==='c'&&zone(a,b)==='c'&&!blocked(a,b,n))g.push({...c})}
-      return g});
+  if(acted&&left<1)return out(stay,'Ha già agito e mosso: il turno finisce qui.',{end:true});
+  // 4. ritirata
+  if(hurt&&danger(...here)>0&&left>0){
+    const g=cells.filter(c=>c.d<=left).map(c=>({...c,s:danger(c.x,c.y)*10+(mates.length?Math.min(...mates.map(h=>Math.abs(h.x-c.x)+Math.abs(h.y-c.y))):0)*.1+c.d*.01})).sort((p,q)=>p.s-q.s)[0];
+    if(g&&g.d){why.push(`Con ${body} punti Corpo non conviene restare a portata dei nemici.`);return out(walk(g),'Si ritira al sicuro.',{})}
+  }
+  // disarmare: il Nano, o chi ha la Borsa degli Attrezzi, si mette accanto alla trappola
+  if(a&&!acted&&traps.length&&canDefuse(hero.cls,has('attrezzi'))&&body>1&&!live.some(f=>sees([my.x,my.y],[f.x,f.y]))){
+    const g=best(cells.filter(c=>c.d<=left).flatMap(c=>traps.filter(([x,y])=>Math.abs(x-c.x)+Math.abs(y-c.y)===1&&link(c.x,c.y,x,y)).map(t=>({...c,t}))));
+    if(g){why.push('C\'è una trappola scoperta a portata e sa disarmarla.');return out(walk(g),'🔧 Disarma la trappola.',{action:'disarma',trap:g.t.join()})}
+  }
+  // 5. ricerche (solo nel proprio turno)
+  const found=me.table?.searched||{}, quiet=room=>!live.some(f=>roomOf(f.x,f.y)===room);
+  const loot=(x,y)=>{const r=roomOf(x,y);return r>=0&&quiet(r)&&!found[`${n}:${pid}:${r}`]};
+  const checked=(kind,x,y)=>!!found[`${n}:${kind}:${roomOf(x,y)}`];
+  const safe=!live.some(f=>sees(here,[f.x,f.y]));
+  if(a&&!acted&&body>2){
+    if(loot(...here)){why.push('Stanza senza mostri e non ancora frugata: cerca i tesori prima di muovere, così non perde il movimento.');return out(stay,'💰 Cerca i tesori.',{action:'tesori'})}
+  }
+  // porte chiuse e corridoi non ancora visti
+  const goals=cells.flatMap(c=>{const g=[];
+    for(const [dx,dy] of STEP){const x=c.x+dx,y=c.y+dy; if(!inside(x,y)||isSeen(set,x,y))continue;
+      if(door(c.x,c.y,x,y))g.push({...c,door:true});else if(c.d&&zone(c.x,c.y)==='c'&&zone(x,y)==='c'&&!blocked(x,y,n))g.push({...c})}
+    return g});
+  if(a&&!acted&&safe&&roomOf(...here)>=0){
+    if(!checked('trappole',...here)){why.push('Prima di andare avanti controlla che la stanza non nasconda trappole.');return out(stay,'⚠ Cerca le trappole.',{action:'trappole'})}
+    if(!checked('segrete',...here)&&!goals.length){why.push('Non restano porte da aprire: forse c\'è un passaggio nascosto.');return out(stay,'🚪 Cerca porte segrete.',{action:'segrete'})}
+  }
+  if(a&&!acted&&body>2&&left>0){
+    const g=best(cells.filter(c=>c.d&&c.d<=left&&loot(c.x,c.y)&&danger(c.x,c.y)<1));
+    if(g){why.push('C\'è una stanza non ancora frugata a portata di passi.');return out(walk(g),'💰 Entra e cerca i tesori.',{action:'tesori'})}
+  }
+  // 6. avvicinarsi al nemico, esplorare, stare coi compagni
+  if(!hurt&&armed&&live.length&&left>0&&!(acted&&live.some(f=>hits(my.x,my.y,f)))){
+    const g=cells.flatMap(c=>live.filter(f=>hits(c.x,c.y,f)).map(f=>({...c,f,s:c.d-(f.att||2)+(f.hp||1)*2}))).sort((p,q)=>p.s-q.s)[0];
+    if(g){let p=walk(g);
+      // i più fragili si fermano un passo prima, se la casella d'arrivo è troppo esposta
+      while(p.length>1&&g.d>left&&prud>=1&&(danger(...p[p.length-1])>=1.2||!free(...p[p.length-1])))p=p.slice(0,-1);
+      why.push(`Punta ${g.f.name}, che non è ancora a tiro.`);
+      return out(p,p.length>1?'Si avvicina.':'Aspetta che sia il nemico a farsi avanti.',{})}
+  }
+  if(!hurt&&left>0){
     const g=best(goals);
     if(g){const p=walk(g), there=p.length-1===g.d;
-      lines.push(!there?(g.door?'Va verso la porta chiusa più vicina.':'Va a esplorare il corridoio.'):g.door?'Apri la porta: il Master scopre cosa c\'è dietro.':'Esplora il corridoio.');
-      return out(p,lines,{door:there&&!!g.door})}
+      return out(p,!there?(g.door?'Va verso la porta chiusa più vicina.':'Va a esplorare il corridoio.'):g.door?(p.length>1?'Apri la porta: il Master scopre cosa c\'è dietro.':'È davanti a una porta: aprila. Quando il Master ha scoperto la stanza, tocca Continua.'):'Esplora il corridoio.',{door:there&&!!g.door})}
   }
   const near=best(cells.filter(c=>mates.some(h=>Math.abs(h.x-c.x)+Math.abs(h.y-c.y)===1&&link(c.x,c.y,h.x,h.y))));
-  if(near&&near.d){lines.push('Raggiunge i compagni.');return out(walk(near),lines,{})}
-  lines.push(hurt||near?'Resta dov\'è.':'Non vede nemici né porte da aprire: resta dov\'è.');
-  return out([[my.x,my.y]],lines,{});
+  if(near&&near.d&&left>0)return out(walk(near),'Raggiunge i compagni.',{});
+  if(!armed)why.push(`Senza ${w.ammo} non può attaccare.`);
+  return out(stay,'Resta dov\'è.',{end:true});
 }
 
 const moveDice=()=>(hero.worn.includes('corazzata')?1:2);
@@ -16153,18 +16315,27 @@ const cancel_=()=>bbtn('Annulla',()=>{stopPlan();cpuButtons();drawH()},'linkbtn'
 function propose(rolled){
   const map=me.table?.map, my=map?.heroes.find(h=>h.pid===pid); if(!my)return;
   plan={...think(map,my,turn.left,turn.acted),n:map.n,from:[my.x,my.y]}; drawH();
-  showPanel([rolled,...plan.lines].filter(Boolean),[bbtn('✔ Fatto, esegui',execute,'main'),cancel_(),
+  plan.end=plan.end&&!plan.steps&&!plan.use.length;
+  showPanel([rolled,...plan.lines].filter(Boolean),[bbtn(plan.end?'⏭ Fine turno':'✔ Fatto, esegui',execute,'main'),cancel_(),
     bbtn('Fine turno',()=>{turn=null;stopPlan();cpuButtons();endTurn();drawH()},'linkbtn')]);
 }
 function execute(){
   const map=me.table?.map, my=map?.heroes.find(h=>h.pid===pid), p=plan;
   if(!me.ok||!me.conn?.open)return toast('Non sei collegato al tavolo.');
   if(!p||!my||map.n!==p.n||my.x!==p.from[0]||my.y!==p.from[1]){turn=null;stopPlan();cpuButtons();return toast('La mappa è cambiata: rifai il turno.')}
+  for(const u of p.use){
+    if(u.k==='risanante')usePotion(u.k);
+    else sendMe({t:'usepotion',c:u.k,key:u.key});
+  }
   if(p.steps){const [x,y]=p.path[p.path.length-1];sendMe({t:'move',x,y})}
+  if(p.action)sendMe({t:'action',kind:p.action,key:p.trap});
+  if(p.end){turn=null;stopPlan();cpuButtons();endTurn();return drawH()}
   if(p.attack){sendMe({t:'attack',key:p.attack,dice:stats().att});const a=item(hero.hand)?.ammo;if(a){hero[a]--;save()}}
-  turn.left-=p.steps; turn.acted=turn.acted||!!p.attack;
+  turn.left-=p.steps; turn.acted=turn.acted||!!p.attack||!!p.action||!!p.holy;
+  // un'azione fatta a movimento iniziato chiude il movimento
+  if((p.action||p.attack||p.holy)&&p.steps)turn.left=0;
   // davanti a una porta il turno resta aperto: dopo che il Master scopre, può proseguire
-  if(!(p.door&&turn.left>0))turn=null;
+  if(!(turn.left>0&&(p.door||!p.steps)))turn=null;
   stopPlan(); cpuButtons(); drawH();
 }
 cgo.onclick=()=>{
@@ -16177,7 +16348,10 @@ cgo.onclick=()=>{
   const a=myAct(); if(a&&a.roll!==null){turn={left:a.left,acted:a.acted};cpuButtons();return propose('')}
   if(turn&&!a)return propose('');
   const start=(sum,text)=>{turn={left:Math.max(0,sum+moveBonus()),acted:!!a?.acted};if(a)sendMe({t:'mroll',n:turn.left});cpuButtons();propose(text+(moveBonus()?` (${moveBonus()>0?'+':'−'}1 = ${turn.left})`:''))};
-  const k=moveDice()*(fast()?2:1);
+  const foes=map.foes.filter(f=>!f.dead), far=foes.length&&foes.every(f=>Math.abs(f.x-my.x)+Math.abs(f.y-my.y)>14);
+  const rush=!!a&&!fast()&&far&&potions().includes('rapidita');
+  if(rush){sendMe({t:'usepotion',c:'rapidita'});toast('I nemici sono lontani: beve la Pozione di rapidità.')}
+  const k=moveDice()*(fast()||rush?2:1);
   if(diceOn()){
     const d=Array.from({length:k},()=>1+rnd(6)); if(has('lanterna'))d.forEach((v,i)=>{if(v===1)d[i]=1+rnd(6)});
     diceSound(k); start(d.reduce((a,b)=>a+b,0),`Movimento: ${d.join(' + ')}${k>1?' = '+d.reduce((a,b)=>a+b,0):''}`);
@@ -16226,7 +16400,8 @@ function drawMasterBar(){
   const last=game?.started&&game.turn?(game.log||[]).slice(-1)[0]||'':''; mlast.hidden=!last; if(mlast.textContent!==last)mlast.textContent=last;
   const n=fallen().length;
   mnext.hidden=!game;
-  if(game){const k=Object.keys(game.party).length, t=!game.started?`⚔ Inizia l'avventura (${k})`:game.turn?`Turno: ${turnName()} ▸`:'▶ Inizia i turni';if(mnext.textContent!==t)mnext.textContent=t;mnext.disabled=!game.started&&!k}
+  const box=mbar.parentElement; if(box.classList.contains('turns')!==!!game){box.classList.toggle('turns',!!game);window.dispatchEvent(new Event('resize'))}
+  if(game){const k=Object.keys(game.party).length, t=!game.started?`⚔ Inizia l'avventura (${k})`:game.turn?(game.turn==='zargon'?'Fine turno di Zargon ▸':`Turno: ${turnName()} ▸`):'▶ Inizia i turni';if(mnext.textContent!==t)mnext.textContent=t;mnext.disabled=!game.started&&!k}
   mdead.hidden=!n; const d=`☠ ${n}`; if(mdead.textContent!==d){mdead.textContent=d;mdead.setAttribute('aria-label',`Nemici sconfitti: ${n}`)}
 }
 // sala d'attesa del giocatore
@@ -16308,6 +16483,7 @@ function showCard(card,role){
   cardDlg.replaceChildren(el('h3',mine?'Hai pescato':`${card.who} pesca`),inner,foot);
   if(!cardDlg.open)cardDlg.showModal();
   if(flip){buzz();setTimeout(()=>inner.classList.add('on'),900)}
+  if(mine&&cpu&&(diceOn()||!(c.die&&!card.n)))setTimeout(()=>{if(cardDlg.open&&cardShown===sig)foot.querySelector('button.main')?.click()},5000);
 }
 function cardUI(){
   const hostCard=game?.card, mineCard=me.code&&me.ok?me.table?.card:null;
@@ -16330,7 +16506,7 @@ window.hqUsed=m=>{if(!hero||!CARDS[m.c])return;if(m.c==='risanante')heal(int(m.n
 const connected=()=>!!(me.code&&me.ok&&me.conn?.open);
 function usePotion(k){
   const send=extra=>{potDlg.close();sendMe({t:'usepotion',c:k,...extra})};
-  const ask=(...nodes)=>potDlg.replaceChildren(el('h3',CARDS[k].t),...nodes,el('button','Annulla',{type:'button',className:'linkbtn',onclick:()=>potDlg.close()}));
+  const ask=(...nodes)=>{potDlg.replaceChildren(el('h3',CARDS[k].t),...nodes,el('button','Annulla',{type:'button',className:'linkbtn',onclick:()=>potDlg.close()}));if(!potDlg.open)potDlg.showModal()};
   if(k==='risanante'){
     const use=n=>{if(connected())return send({n});potDlg.close();heal(n);dropPotion(k)};
     if(diceOn()){diceSound(1);const n=1+rnd(6);toast(`🎲 Dado rosso: ${n}`);return use(n)}
@@ -16358,8 +16534,107 @@ const potBtns=['potmap','potsheet'].map(id=>el('button','🧪 Pozioni',{type:'bu
 $('#hend').before(potBtns[0]); $('#tomap').after(potBtns[1]);
 function drawPotBtns(){const n=potions().length;for(const b of potBtns){b.hidden=!n;b.textContent=`🧪 Pozioni (${n})`}}
 
+/* ===== trappole e porte segrete: il Master le segna sulla mappa ===== */
+let markKind=null; // null = chiuso (salvo una richiesta di ricerca), 'trappole' o 'segrete'
+const marklay=el('div','',{id:'marklay'}); $('#stage').append(marklay);
+const markbar=el('div','',{id:'markbar',hidden:true}); markbar.setAttribute('role','status'); $('.mapbox').append(markbar);
+const mtrap=el('button','⚠',{type:'button',className:'mtrap',title:'Segna trappole e porte segrete'}); mtrap.setAttribute('aria-label','Segna trappole e porte segrete'); mbar.append(mtrap);
+let lookOff=false;
+const marking=()=>markKind||(game?.look&&!lookOff?game.look.kind:null);
+mtrap.onclick=()=>{if(marking()){markKind=null;lookOff=true}else{markKind=game?.look?.kind||'trappole';lookOff=false}drawMarks()};
+for(const ev of ['pointerdown','pointerup','touchstart'])marklay.addEventListener(ev,e=>e.stopPropagation(),{passive:true});
+marklay.addEventListener('click',e=>{
+  e.stopPropagation(); const kind=marking(), s=save_(); if(!kind||!s)return;
+  const r=marklay.getBoundingClientRect(), fx=((e.clientX-r.left)/r.width-G.x)/G.w, fy=((e.clientY-r.top)/r.height-G.y)/G.h, x=Math.floor(fx), y=Math.floor(fy);
+  if(!inside(x,y))return;
+  let list,item_;
+  if(kind==='trappole'){list=s.traps=s.traps||[];item_=[x,y]}
+  else{ // porta segreta: il lato della casella più vicino al tocco
+    const dx=fx-x, dy=fy-y, side=[[dx,['v',x,y]],[1-dx,['v',x+1,y]],[dy,['h',x,y]],[1-dy,['h',x,y+1]]].sort((p,q)=>p[0]-q[0])[0][1];
+    list=s.secrets=s.secrets||[];item_=side;
+  }
+  const i=list.findIndex(t=>t.join()===item_.join()); if(i<0)list.push(item_);else list.splice(i,1);
+  keepAdv(); drawMarks(); pushTables();
+});
+function markDone(){
+  const q=game?.look;
+  if(q){const s=save_(), pos=heroesOn()[q.pid], z=pos&&roomOf(...pos);
+    const here=q.kind==='trappole'?(s.traps||[]).filter(t=>roomOf(...t)===z):(s.secrets||[]).filter(([k,x,y])=>roomOf(x,y)===z||roomOf(k==='h'?x:x-1,k==='h'?y-1:y)===z);
+    toPlayer(q.pid,{t:'msg',text:here.length?(q.kind==='trappole'?'Trappole trovate: guarda la mappa.':'Porta segreta trovata: guarda la mappa.'):'Cerchi con cura, ma non trovi nulla.'});
+    diaryAdd(`${game.party[q.pid]?.name}: ${here.length?'trovato '+(q.kind==='trappole'?'trappole':'una porta segreta'):'non trova nulla'}`);
+    game.look=null;
+  }
+  markKind=null; lookOff=false; if(game){keepGame();drawHost();pushTables()} drawMarks();
+}
+const markNode=(cls,x,y,text='')=>{const d=el('span',text,{className:cls});cellStyle(d,x,y);return d};
+function drawMarks(){
+  const s=adv.cur&&save_(); if(!s)return;
+  marklay.replaceChildren(...(s.traps||[]).map(([x,y])=>markNode('trapmk',x,y,'⚠')),...(s.secrets||[]).map(([k,x,y])=>markNode('secmk '+k,x,y)));
+  const kind=game?marking():null, q=game?.look;
+  marklay.classList.toggle('on',!!kind); markbar.hidden=!kind; requestAnimationFrame(()=>{$('.mapbox').style.setProperty('--markh',kind?markbar.offsetHeight+8+'px':'0px')}); mtrap.setAttribute('aria-pressed',!!kind); mtrap.hidden=!game;
+  if(!kind){markbar.dataset.sig='';return}
+  const sig=kind+(q?q.pid+q.kind:''); if(markbar.dataset.sig===sig)return; markbar.dataset.sig=sig;
+  const tab=(k,t)=>{const b=el('button',t,{type:'button',onclick:()=>{markKind=k;drawMarks()}});b.setAttribute('aria-pressed',k===kind);return b};
+  markbar.replaceChildren(el('p',q?`${game.party[q.pid]?.name} cerca ${q.kind==='trappole'?'trappole':'porte segrete'}: tocca i punti indicati dal libro, poi Fatto (anche se non c'è nulla).`
+    :kind==='trappole'?'Tocca una casella per mettere o togliere una trappola.':'Tocca il lato di una casella per mettere o togliere una porta segreta.'),
+    tab('trappole','⚠ Trappola'),tab('segrete','🚪 Porta segreta'),el('button','✔ Fatto',{type:'button',onclick:markDone}));
+}
+window.hqMarks=drawMarks;
+/* il Master decide l'esito del disarmo */
+const defDlg=el('dialog','',{id:'askdlg'}); defDlg.setAttribute('aria-label','Disarmo di una trappola'); defDlg.classList.add('defuse'); document.body.append(defDlg);
+function defuseUI(){
+  const q=game?.defuse, h=q&&game.party[q.pid];
+  if(!h){if(defDlg.open)defDlg.close();return}
+  if(defDlg.open)return;
+  const end=sprung=>{
+    defDlg.close(); const s=save_(); s.traps=(s.traps||[]).filter(t=>t.join()!==q.key); keepAdv();
+    if(sprung){toPlayer(q.pid,{t:'adj',k:'body',d:-1});if(game.turn===q.pid){game.act.acted=true;game.act.left=0;delete game.act.before}}
+    toPlayer(q.pid,{t:'msg',text:sprung?'La trappola scatta! Perdi 1 punto Corpo.':'Trappola disarmata.'});
+    diaryAdd(`${h.name}: ${sprung?'la trappola scatta':'trappola disarmata'}`);
+    game.defuse=null; keepGame(); drawHost(); pushTables(); drawMarks();
+  };
+  defDlg.replaceChildren(el('h3',`${h.name} disarma una trappola`),el('p','Fai tirare il dado come da regole e scegli l\'esito.',{className:'note'}),
+    el('button','✔ Disarmata',{type:'button',className:'main',onclick:()=>end(false)}),el('button','💥 Scatta!',{type:'button',className:'main',onclick:()=>end(true)}));
+  defDlg.showModal();
+}
+
+/* ===== un eroe cade: la partita finisce e si torna in sala d'attesa ===== */
+const overDlg=el('dialog','',{id:'overdlg'}); overDlg.setAttribute('aria-label','Partita finita'); document.body.append(overDlg);
+overDlg.addEventListener('cancel',e=>e.preventDefault());
+const spared=new Set(); // il Master ha scelto di continuare
+const overBox=(title,text,...buttons)=>{overDlg.replaceChildren(el('p','☠',{className:'big'}),el('h3',title),el('p',text),...buttons);if(!overDlg.open)overDlg.showModal()};
+function endGame(name){
+  game.over={id:Date.now().toString(36),name}; game.started=''; game.turn=''; game.battle=game.card=game.ask=game.look=game.defuse=null; game.boost={}; game.log=[];
+  delete adv.saves[adv.cur]; adv.cur=0; field=[]; keepField(); renderField(); keepAdv(); keepGame(); drawHost(); pushTables(); drawDash();
+  overDlg.close(); if(dlg.open)dlg.close(); openList('new');
+}
+function overMaster(){
+  if(!game?.started)return;
+  for(const [id,h] of party())if(h.body>0)spared.delete(id);
+  const dead=party().find(([id,h])=>h.body===0&&!spared.has(id));
+  if(!dead||overDlg.open||dlg.open)return;
+  const [id,h]=dead;
+  overBox(`${h.name} è caduto!`,'La partita è persa: tutti tornano in sala d\'attesa.',
+    el('button','Termina e crea una nuova partita',{type:'button',className:'main',onclick:()=>endGame(h.name)}),
+    el('button','No, si continua (errore o pozione)',{type:'button',className:'linkbtn',onclick:()=>{spared.add(id);overDlg.close()}}));
+}
+function overPlayer(){
+  const t=me.code&&me.ok?me.table:null; if(!t||!hero)return;
+  try{
+    if(t.started){localStorage.setItem('hq-inpartita',me.code);return}
+    if(!t.over||localStorage.getItem('hq-inpartita')!==me.code)return;
+    localStorage.removeItem('hq-inpartita');
+  }catch{return}
+  hero.body=H[hero.cls].body; hero.mind=H[hero.cls].mind; save(); render();
+  if(dlg.open)dlg.close(); for(const d of $$('dialog[open]'))if(d!==overDlg)d.close();
+  cpu&&(turn=null,stopPlan(),cpuButtons()); go('sheet');
+  overBox('Sconfitta',`${t.over.name} è caduto: la partita è finita. Il tuo eroe è di nuovo in forze per la prossima.`,
+    el('button','Torna in sala d\'attesa',{type:'button',className:'main',onclick:()=>{overDlg.close();window.hqTurnUI?.()}}));
+}
+setInterval(()=>{overMaster();overPlayer()},700);
+
 window.hqTurnUI=()=>{
-  drawMasterBar(); drawRoom(); drawPotBtns(); cardUI();
+  drawMasterBar(); drawMarks(); defuseUI(); drawRoom(); drawPotBtns(); cardUI();
   const mine=myTurn()&&!!hero; hend2.hidden=!mine;
   const playing=['#sheet','#hmap','#shop'].some(x=>$(x)&&!$(x).hidden);
   let done=''; try{done=localStorage.getItem('hq-giocato')||''}catch{}
